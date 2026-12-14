@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "checked_at": "2026-12-05",
+  "basis": "最新A/B两份金山文档快照：A=2026-12-05T13:55:33，B=2026-12-05T13:58:09；2408个唯一SKU、135个品牌字段。",
+  "criteria": [
+    "所有含【独家】产品的品牌全部纳入白名单",
+    "有明确地方食材、工艺或老字号背景的品牌纳入白名单",
+    "线上大众知名度不高但线下有店铺或长期经营历史的品牌纳入白名单",
+    "放行不等于提高S/A/B知名度等级；原评级保留，未评级不自动升级"
+  ],
+  "exclusive_summary": {
+    "brand_fields": 60,
+    "exclusive_skus": 383,
+    "dual_skus": 257,
+    "previously_missing": ["诸记", "泰那兰", "邻家饭香"]
+  },
+  "added": [
+    {
+      "brand": "诸记",
+      "type": "独家+地方老字号",
+      "reason": "含【独家】+【入仓】产品；江南腊味品牌，源自中华老字号诸老大，始创于1887年。",
+      "sources": ["https://baike.baidu.com/item/%E8%AF%B8%E8%AE%B0/67412442"]
+    },
+    {
+      "brand": "泰那兰",
+      "type": "独家",
+      "reason": "含【独家】产品；泰国香米品牌，按用户独家品牌全部放行要求纳入。",
+      "sources": ["A/B价册：独家定制、泰那兰工作表"]
+    },
+    {
+      "brand": "邻家饭香",
+      "type": "独家",
+      "reason": "含【独家】产品；东北/五常大米品牌，按用户独家品牌全部放行要求纳入。",
+      "sources": ["A/B价册：独家定制、邻家饭香工作表"]
+    },
+    {
+      "brand": "庄永大",
+      "type": "地方老字号",
+      "reason": "宁波慈城水磨年糕品牌，始创于1895年，2011年获浙江老字号；有前店后作坊的线下经营历史。",
+      "sources": ["https://baike.baidu.com/item/%E5%BA%84%E6%B0%B8%E5%A4%A7/64992315"]
+    },
+    {
+      "brand": "放怀楼",
+      "type": "地方老字号",
+      "reason": "杭州江南茶食品牌，始创于1836年，2015年获浙江老字号，源自吴山茶坊。",
+      "sources": ["https://baike.baidu.com/item/%E6%94%BE%E6%80%80%E6%A5%BC/65852048", "https://tidenews.com.cn/tmh_news.html?id=689b0791ca02860001115293"]
+    },
+    {
+      "brand": "林源春",
+      "type": "地方特色",
+      "reason": "长白山森林食品品牌，主营白桦树汁、蓝莓、人参等地方资源产品；吉林老字号，企业始建于2007年。",
+      "sources": ["https://finance.sina.com.cn/jjxw/2026-12-03/doc-inkawmix2146783.shtml", "https://www.cfsn.cn/news/detail/2137/380375.html"]
+    },
+    {
+      "brand": "立家",
+      "type": "地方特色",
+      "reason": "嘉兴有机食品品牌，创立于2015年，产品融入南湖菱等嘉兴地方食材。",
+      "sources": ["https://zjnews.zjol.com.cn/zjnews/202401/t20240115_26582245.shtml", "https://tidenews.com.cn/news.html?id=2947658"]
+    },
+    {
+      "brand": "贝师傅",
+      "type": "地方特色",
+      "reason": "重庆食品品牌，熊妈家川味腊味具有川渝地方风味；不作老字号或线下老店声明。",
+      "sources": ["https://www.foodtalks.cn/wefood/post/71243", "http://www.jghllp.cn/product/P_6133910fdf444307ba6d468837311df4.html"]
+    },
+    {
+      "brand": "旺家福",
+      "type": "地方特色+线下历史",
+      "reason": "福建漳州龙海闽南老卤品牌，2013年正式推出，公开报道记述其由经营二十余年的卤味小店发展而来。",
+      "sources": ["https://www.cfsn.cn/news/detail/2015/365716.html", "https://mall.ifeng.com/c/8vLWSZv6qM0"]
+    },
+    {
+      "brand": "羌源情",
+      "type": "地方特色",
+      "reason": "四川羌源情食品旗下品牌，产品为川味腌腊、香肠、腊肉等地方风味礼盒。",
+      "sources": ["http://www.scjchsp.com/973740.html", "https://m.shuidi.cn/company-68e7c7d79db65c009ca219b108437901.html"]
+    },
+    {
+      "brand": "福花",
+      "type": "地方特色",
+      "reason": "鲁花集团旗下苏北生态大米品牌，原粮产自江苏大丰海丰生态农场。",
+      "sources": ["https://www.luhua.cn/foodstuff.html"]
+    }
+  ],
+  "not_added_notes": [
+    "刻凡、有零有食、赛文兔、光合植造等以全国电商业务为主，未确认地方特色或线下老店背景，暂不补入。",
+    "海神星、青岚牧、橙心有礼/佬滋味的公开主体信息存在注销或风险线索，且未确认符合本次两类特色口径，暂不补入。",
+    "MOSICOVA为进口糖果品牌，本次地方特色口径按中国地方品牌执行，暂不补入。"
+  ]
+}

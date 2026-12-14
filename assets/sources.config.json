@@ -1,0 +1,19 @@
+{
+  "_说明": "在线价册源清单（本地快照模式）。sync_snapshot.py 会把每册镜像到 ~/.workbuddy/cache/product-combo-generator/snapshots/<TAG>/current.xlsx，超过 ttl_hours 就重新拉一版并【覆盖】旧文件；任务期间只读本地快照。items 里的 cache 是旧版平铺缓存名（首次运行会自动迁移进 snapshots/，保留兼容）；url 请填你自己在用的分享链接。链接或文件名改版后同步改这里，不要在对话里贴表格内容。",
+  "ttl_hours": 2,
+  "items": {
+    "A": {
+      "name": "甜卿品牌管理-2027春节特刊",
+      "url": "https://www.kdocs.cn/l/ca9MtcZ2I2yR",
+      "cache": "A-2027春节特刊.xlsx",
+      "required": true,
+      "festival": "春节特刊"
+    },
+    "B": {
+      "name": "甜卿品牌管理-2026全年品价册",
+      "url": "https://www.kdocs.cn/l/clGi9p59TQWe",
+      "cache": "B-2026全年品价册.xlsx",
+      "required": true
+    }
+  }
+}

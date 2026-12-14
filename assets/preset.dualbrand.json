@@ -1,0 +1,35 @@
+{
+  "_用法": "固定口径 21（2026-12-04 用户明确，可选、默认关）。同类任务直接把下面的 other 整段抄进 rules.json 的 other；把 scenario_template 里的 exclude / other 抄进每个【正常档位】场景块。固定套块（seasonal.fixed_sets、上海套、品牌锚点套）什么都不要加，自动豁免。抄完按 verify 逐项验证。",
+  "_三句话": "① 正常档位每件必须同时带【独家】【入仓】；② 排序按品牌知名度 S>A>B，不按价格倍率；③ 同一款商品整份交付只露一次，点名档位内品牌还不重复。",
+  "other": {
+    "rank_by_brand_tier": true,
+    "name_unique_scope": "run",
+    "brand_unique_scope": "tier",
+    "brand_unique_across_sets": false,
+    "brand_cover_first": true,
+    "brand_max_sets": 2,
+    "brand_cap_hard": false
+  },
+  "scenario_template": {
+    "_说明": "这是正常档位场景块需要叠加的字段，其余字段（name/scene/desc/clusters/tier/price/slots/max_sets）按本单需求照常写。每个正常档位都要加 exclude 两条；brand_unique_across_sets 只加在用户点名的、件数少的档位。",
+    "exclude": [
+      "备注 不含 独家",
+      "备注 不含 入仓"
+    ],
+    "other": {
+      "brand_unique_across_sets": true
+    }
+  },
+  "fixed_sets_exempt": {
+    "_说明": "固定套块（rules.seasonal.fixed_sets / assets/fixed.sets.json / assets/fixed.sets.brand.json）不要写双标签 exclude，也不要写品牌唯一开关；锚点品牌（周黑鸭/特诺娜/纽仕兰/读酥世家/紫燕/科尔沁/袋鼠先生）是硬要求，不受这三条影响。"
+  },
+  "verify": [
+    "正常档位逐件回源：备注必须同时含「独家」「入仓」，违规 0 件；固定套不参与此检查。",
+    "品牌等级字段是 combos item 的 tier（S/A/B），不是 _tier；统计 S/A 占比。",
+    "全交付品名按 name_key 唯一（同品名不同规格算重复），重复 0 件。",
+    "点名档位按 tier 复算品牌重复，重复必须 0；QC ⑦ 行会实算并 FAIL 拦截。",
+    "四档套数仍达到配额；若某档掉套，优先换该档槽位品类（如坚果换烘焙面点），不要放宽品牌唯一、不要开 brand_cap_hard。",
+    "QC 15 项和通用六项自检都要过；说明页应出现「双标签 / 不按倍率 / 品名整份唯一 / 同档品牌不重复」四条披露。"
+  ],
+  "_实测参考": "2026-12-04 平安银行汽融工会四档 22 套：正常档 56 件全双标签、0 违规；S 26/A 16/B 14；79 件跨档 0 重复；120 档四套 8 品牌全不同；四档各 4 套。详见 SKILL.md 固定口径 21。"
+}

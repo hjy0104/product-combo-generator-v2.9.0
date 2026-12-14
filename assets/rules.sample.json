@@ -1,0 +1,1007 @@
+{
+  "_说明": "复制本文件为 rules.json 后按需求改。三条并列的最高优先级口径默认生效、不用写进 rules——① 一个方案只服务一个场景（米面粮油 vs 坚果糕点肉休食饮料，判定表 assets/scene.clusters.json）；② 同一方案内不放同性质产品（按【品名】判，品名代表的大类也算，判定表 assets/nature.rules.json，无兜底）；③ 同一档位多上【定制】【入仓】、少出现相同【品名】（挑选按定制件数前置、品名唯一不放宽，配置 top_priority）。其余默认口径：单件倍率 1.2~3.0；只保留可识别品牌；选品三层优先（【定制】【入仓】→ 知名品牌 → 其他产品填充）；选品不看链接、也不核京东/淘宝等公域平台是否有货（礼品渠道口径）；可达倍率低于 2 倍时改按知名品牌优先排序、并尽量出两套备选。②以外的默认口径配置在 assets/selection.json；每次还会固定出一套上海品牌套，配置在 assets/fixed.sets.json。rules 里写 price.item_ratio_min/max、other.brand_allow、other.mark_prefer、other.require_link、other.mark_weight、other.name_unique_hard、low_ratio、category.unique_nature 可临时覆盖本次。以下为典型任务的写法示例（示例9=米面粮油礼盒+实用双装型）（示例5=单场景多方案、示例6=多场景通用套），实际使用时只保留一份配置。场景模板库见 references/scenarios.md。 【交付三规则（2026-11-30，默认已开，见 SKILL 固定口径15）】① 用户给多个命名方案时，每个方案的所有场景配同一个 category.scenarios[].tier（如元旦礼包/春节礼包），render 按 tier 分表，同方案落一张工作表，不再按报价拆档；② 所有工作表页面缩放固定 40%（render_combo 常量 ZOOM=40）；③ 同一张工作表内品名不重复——配了 tier 后 name_unique_scope 的 auto 自动升级为 tier（同表跨场景去重），显式写 run/scenario/tier 优先。 【品牌覆盖+全礼盒（2026-11-30，固定口径16）】礼包任务要「每个品牌都展示、每品牌1-2套、重点覆盖定制品牌、只要礼盒不要散装」时：other.brand_cover_first=true（默认开，优先选没露脸的品牌）+ brand_max_sets=2（软上限）+ brand_cap_hard=false（硬封顶会砍套数，切勿开）+ gift_only=true（只留品名含礼盒/礼袋/提篮/礼包/福袋/礼，2026-12-09 追加单字「礼」）；若允许重复产品换品牌覆盖，写 name_unique_across_sets=false + name_unique_hard=false + reuse_fallback=true（套内品名唯一仍保留）。 【报价口径 2026-12-01 修正（固定口径17）】默认报价=成本加成保毛利 ceil(Σ成本÷(1−margin_min)÷round_to)×round_to，margin_min 默认 0.15；旧默认 quote_ratio=0.6（市场价6折）经用户确认非其设置、属误设，已弃用。新 rules 不要再写 quote_ratio；显式写则走 max(市场折价, 保毛利地板)，quote_fixed 最高优先，margin_min 可配。 【春节限定与品牌锚点固定套（2026-12-01，固定口径18）】seasonal.mode 默认 score：首选只加分不锁死，其次才是其他品牌或标品按字面执行，不再因首选够用就把其他定制品牌全剔掉；只有用户明确要只用首选才写 strict。另新增独立的一组品牌锚点固定套（assets/fixed.sets.brand.json，默认开）：上海品牌专题任务出紫燕 B01，其余所有任务出科尔沁 B02 + 袋鼠先生 B03，不顶替周黑鸭 F01；命令行 --no-brand-sets 可关闭。 【other 新增默认键（2026-12-10，固定口径38/39，默认已开、不必写进 rules）】① fixed_sets_merge_tier=true：固定套并入哪张工作表由它单独控制，只管工作表归属、不改预算，写 false 才回退独立「固定套」档；fixed_sets_sheet_map={}：fixed_id→档位标签显式映射（优先），缺省按「固定套 json 价中点→档位标签数值距离」派生（S01→500、B02/B03/F01/F02/F03→300）。② slot_cond_normalize=true：品类槽位死条件自动纠正（= 0 命中降级含、查 assets/slot_alias.json 别名、在逐值处理）；dead_slot_guard=abort：剩余真死条件中止退出码 6，可降 warn/off，CLI --dead-slot-guard 覆盖；写规则前先跑 python scripts/slot_cond.py --check <rules.json> 自查。四个键的权威说明见 SKILL.md 固定口径38/39、references/rules.md 的 other 表。 【交付文件口径（2026-12-10，固定口径40，默认已开）】other.excel_compat_copy 默认 false：只出一份 WPS 主文件（DISPIMG 单元格内嵌图），不再生成 Excel 兼容版；接收方要用微软 Excel 打开看图时写 true 才额外生成「（Excel兼容版）.xlsx」（openpyxl 锚定图）。关闭时说明页/汇报披露「Excel 打开可能不显示图片」。示例1 的 other 块已显式写 false 作示范，其余示例按默认 false 不必写。",
+  "示例1_指定品类组合": {
+    "name": "甜卿-米油调味组合方案",
+    "_数据源说明": "sources 是本地回落路径；优先用 assets/sources.config.json 的在线源（默认 2 小时保鲜）。source_ttl_hours 可覆盖默认 2 小时。",
+    "source_ttl_hours": 2,
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx",
+      "B": "E:/价册/甜卿品牌管理-2026全年品价册11.6-2.xlsx"
+    },
+    "rating": "E:/价册/甜卿-价册品牌大牌评级与大类划分.xlsx",
+    "price": {
+      "field": "代发价",
+      "sum_min": 190,
+      "sum_max": 230,
+      "ratio_min": 1.8,
+      "round_to": 5
+    },
+    "category": {
+      "slots": [
+        {
+          "name": "大米",
+          "match": [
+            "大类 = 大米"
+          ],
+          "count": 1
+        },
+        {
+          "name": "食用油",
+          "match": [
+            "大类 = 植物油"
+          ],
+          "count": 1,
+          "max_price": 150
+        },
+        {
+          "name": "调味品",
+          "match": [
+            "大类 = 调味品"
+          ],
+          "count": 1
+        }
+      ],
+      "exclude": [
+        "品名 含 到货",
+        "品名 含 预计"
+      ],
+      "clusters": [
+        "staple"
+      ],
+      "unique_subcat": true
+    },
+    "other": {
+      "brand_tier": [
+        "S",
+        "A"
+      ],
+      "max_sets": 6,
+      "candidate_top": 40,
+      "priority_brands": [
+        "特诺娜",
+        "鲁花"
+      ],
+      "excel_compat_copy": false
+    }
+  },
+  "示例2_主品加搭配_二选一": {
+    "name": "甜卿-坚果加糖果或蜜饯",
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx"
+    },
+    "price": {
+      "field": "代发价",
+      "sum_min": 225,
+      "sum_max": 255,
+      "ratio_min": 1.8
+    },
+    "category": {
+      "slots": [
+        {
+          "name": "坚果礼盒",
+          "match": [
+            "品名 含 坚果",
+            "品名 含 礼"
+          ],
+          "count": 1,
+          "min_price": 110
+        },
+        {
+          "name": "糖果或蜜饯",
+          "any": [
+            "大类 含 糖果",
+            "大类 = 干制水果",
+            "品名 含 蜜饯"
+          ],
+          "count": 1,
+          "min_price": 30
+        }
+      ],
+      "exclude": [
+        "品名 含 瓜子",
+        "品名 含 饮料"
+      ],
+      "clusters": [
+        "snack"
+      ],
+      "unique_subcat": true
+    },
+    "other": {
+      "brand_tier": [
+        "S",
+        "A",
+        "B"
+      ],
+      "max_sets": 8,
+      "candidate_top": 50
+    }
+  },
+  "示例3_全定制_必含小规格油": {
+    "name": "甜卿-独家定制组合方案",
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx"
+    },
+    "price": {
+      "field": "集采价",
+      "sum_min": 260,
+      "sum_max": 300,
+      "ratio_min": 2.5
+    },
+    "category": {
+      "slots": [
+        {
+          "name": "小规格油",
+          "match": [
+            "大类 = 植物油"
+          ],
+          "count": 1,
+          "max_price": 60
+        },
+        {
+          "name": "定制单品",
+          "match": [
+            "备注 含 独家定制"
+          ],
+          "count": 3,
+          "count_max": 4
+        }
+      ],
+      "unique_subcat": true,
+      "clusters": [
+        "*"
+      ]
+    },
+    "other": {
+      "brand_tier": [
+        "S",
+        "A",
+        "B"
+      ],
+      "max_sets": 8,
+      "candidate_top": 60,
+      "priority_brands": [
+        "特诺娜",
+        "周黑鸭",
+        "纽仕兰"
+      ]
+    },
+    "_簇说明": "本示例的第二个槽位是「任意定制单品」，无法预知品类，所以 clusters 写 [\"*\"] 显式豁免；实际任务请把该槽位换成同一场景的品类，并按场景写 clusters（别照抄 *）。"
+  },
+  "示例4_春节限定优先_四品类": {
+    "_说明": "春节活动期（11-15~02-28）默认自动加载 assets/seasonal.chunjie.json，本条即『四品类各一件、品牌优先、不重复』的标准写法。限定优先只在『该品类真的出现在槽位里』时才强制首选款（判定：槽位内该品类占比 ≥ min_share，默认 50%），所以槽位贴合品类建，别用『品名 含 鸭』这类会捞进鸭蛋的写法。seasonal 只写局部覆盖，不写就完全用默认档案。",
+    "name": "甜卿-春节四品类组合（代发200内）",
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx"
+    },
+    "price": {
+      "field": "代发价",
+      "sum_min": 150,
+      "sum_max": 200,
+      "ratio_min": 1.8,
+      "round_to": 5
+    },
+    "category": {
+      "slots": [
+        {
+          "name": "牛奶",
+          "any": [
+            "大类 含 乳制品",
+            "产品分类 = 牛奶乳品",
+            "品名 含 纯牛奶"
+          ],
+          "count": 1
+        },
+        {
+          "name": "坚果",
+          "any": [
+            "大类 含 坚果",
+            "大类 含 果仁",
+            "品牌 在 沃隆,美荻斯,姚生记,洽洽",
+            "品名 含 坚果"
+          ],
+          "count": 1
+        },
+        {
+          "name": "食用油",
+          "any": [
+            "大类 含 植物油",
+            "产品分类 = 食用油",
+            "品名 含 橄榄油",
+            "品名 含 食用油"
+          ],
+          "count": 1
+        },
+        {
+          "name": "肉类休食",
+          "any": [
+            "大类 含 熟肉制品",
+            "大类 含 肉及肉制品",
+            "品牌 在 周黑鸭",
+            "品名 含 卤味",
+            "品名 含 肉脯"
+          ],
+          "count": 1
+        }
+      ],
+      "exclude": [
+        "品名 含 赠品"
+      ],
+      "clusters": [
+        "staple",
+        "snack",
+        "breakfast"
+      ],
+      "unique_subcat": true
+    },
+    "other": {
+      "max_sets": 6,
+      "candidate_top": 40,
+      "brand_max_sets": 2,
+      "brand_unique_in_set": true,
+      "name_unique_in_set": true,
+      "name_unique_across_sets": true,
+      "name_max_reuse": 1
+    },
+    "seasonal": {
+      "mode": "score"
+    },
+    "_簇说明": "本示例同时演示牛奶/坚果/油/肉类四组春节首选层，四个品类天然跨三簇（油=刚需、牛奶=早餐、坚果肉类=休闲），所以显式写 clusters 三簇；真做方案时按场景拆开，一套只留一个场景的品类。"
+  },
+  "示例5_单场景多方案_按场景各出几套": {
+    "_说明": "组合是给场景用的：scenarios 写几块，就是几个场景各出自己的方案。各场景有自己的预算（等于各自的档位）、自己的槽位结构、自己的套数配额。场景模板见 references/scenarios.md，可直接复制的 JSON 块见 assets/scenarios.preset.json。（报价：此处显式写 quote_ratio=0.6 仅演示兼容旧口径，报价值仍以保毛利为地板；新任务默认不必写，见固定口径17）",
+    "name": "甜卿-单场景多方案（早餐/待客/送礼）",
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx"
+    },
+    "price": {
+      "field": "代发价",
+      "sum_min": 120,
+      "sum_max": 320,
+      "ratio_min": 1.8,
+      "quote_ratio": 0.6,
+      "round_to": 5
+    },
+    "category": {
+      "unique_subcat": true,
+      "exclude": [
+        "品名 含 赠品",
+        "品名 含 到货"
+      ],
+      "scenarios": [
+        {
+          "name": "早餐主食",
+          "scene": "家庭早餐/刚需囤货",
+          "desc": "米面油打底，配玉米、牛奶、鸡蛋，一顿早餐齐活",
+          "clusters": [
+            "staple",
+            "breakfast"
+          ],
+          "max_sets": 2,
+          "price": {
+            "sum_min": 180,
+            "sum_max": 240
+          },
+          "slots": [
+            {
+              "name": "大米",
+              "match": [
+                "大类 = 大米"
+              ],
+              "count": 1
+            },
+            {
+              "name": "面",
+              "any": [
+                "产品分类 = 面粉挂面",
+                "大类 = 小麦粉"
+              ],
+              "count": 1
+            },
+            {
+              "name": "食用油",
+              "match": [
+                "大类 = 植物油"
+              ],
+              "count": 1
+            },
+            {
+              "name": "玉米杂粮",
+              "any": [
+                "品名 含 玉米",
+                "品名 含 杂粮"
+              ],
+              "count": 1
+            },
+            {
+              "name": "牛奶",
+              "any": [
+                "大类 含 乳制品",
+                "产品分类 = 牛奶乳品"
+              ],
+              "count": 1
+            },
+            {
+              "name": "鸡蛋",
+              "match": [
+                "大类 不含 焙烤",
+                "品名 不含 蛋卷",
+                "品名 不含 卡"
+              ],
+              "any": [
+                "大类 含 鲜鸡蛋",
+                "品名 含 鸡蛋"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "年货待客",
+          "scene": "春节待客/家里来客人",
+          "desc": "坚果+糕点+肉休食+饮料+糖巧，摆盘就能上桌",
+          "clusters": [
+            "snack"
+          ],
+          "max_sets": 2,
+          "price": {
+            "sum_min": 150,
+            "sum_max": 215
+          },
+          "slots": [
+            {
+              "name": "坚果",
+              "match": [
+                "大类 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "糕点",
+              "match": [
+                "大类 = 糕点"
+              ],
+              "count": 1
+            },
+            {
+              "name": "肉休食",
+              "any": [
+                "大类 = 熟肉制品",
+                "大类 含 肉及肉制品"
+              ],
+              "count": 1
+            },
+            {
+              "name": "饮料",
+              "any": [
+                "大类 = 饮料",
+                "产品分类 = 饮料果汁"
+              ],
+              "count": 1
+            },
+            {
+              "name": "糖巧",
+              "any": [
+                "大类 含 糖果",
+                "大类 = 巧克力"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "走亲访友",
+          "scene": "拎得出手的礼盒",
+          "desc": "坚果礼盒+肉食礼盒+奶+茶叶，四件全是拎得出手的礼盒",
+          "clusters": [
+            "snack",
+            "breakfast"
+          ],
+          "max_sets": 2,
+          "price": {
+            "sum_min": 225,
+            "sum_max": 320
+          },
+          "other": {
+            "brand_tier": [
+              "S",
+              "A"
+            ]
+          },
+          "slots": [
+            {
+              "name": "坚果礼盒",
+              "any": [
+                "大类 含 坚果",
+                "品名 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "肉食礼盒",
+              "any": [
+                "大类 = 熟肉制品",
+                "大类 含 肉及肉制品"
+              ],
+              "count": 1
+            },
+            {
+              "name": "牛奶",
+              "any": [
+                "大类 含 乳制品",
+                "产品分类 = 牛奶乳品"
+              ],
+              "count": 1
+            },
+            {
+              "name": "茶叶礼盒",
+              "any": [
+                "产品分类 = 茶叶花草茶",
+                "大类 含 茶"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "other": {
+      "max_sets": 2,
+      "max_sets_total": 0,
+      "candidate_top": 40,
+      "brand_max_sets": 2,
+      "item_max_reuse": 1,
+      "name_max_reuse": 1,
+      "name_unique_scope": "auto",
+      "brand_unique_in_set": true,
+      "name_unique_in_set": true,
+      "name_unique_across_sets": true
+    },
+    "pairing": {
+      "enabled": true,
+      "bonus": 0.1,
+      "cap": 0.2,
+      "hot_pairs": [
+        {
+          "label": "大米+食用油",
+          "a": [
+            "大类 = 大米"
+          ],
+          "b": [
+            "大类 = 植物油"
+          ]
+        },
+        {
+          "label": "牛奶+坚果",
+          "a": [
+            "大类 含 乳制品"
+          ],
+          "b": [
+            "大类 含 坚果"
+          ]
+        },
+        {
+          "label": "坚果+糕点",
+          "a": [
+            "大类 含 坚果"
+          ],
+          "b": [
+            "大类 = 糕点"
+          ]
+        },
+        {
+          "label": "肉休食+饮料",
+          "a": [
+            "大类 = 熟肉制品"
+          ],
+          "b": [
+            "大类 = 饮料"
+          ]
+        }
+      ]
+    }
+  },
+  "示例6_多场景通用套_热门搭配": {
+    "_说明": "只写一块场景 = 一套通搭结构，一套要能同时用在待客、送礼、办公室。**必须在同一场景簇内通搭**（用户 2026-11-24 的最高优先级规则：一个方案只服务一个场景）：本示例走全休闲簇 clusters=[\"snack\"]，6 件套＝坚果+糕点+肉休食+糖巧+茶咖+饮料；刚需版把槽位换成 大米/油/调味/杂粮/菌菇干货 并写 clusters=[\"staple\",\"fresh\"]。旧的「2 刚需+2 零食+1 饮+1 甜」混簇结构已作废。pairing.hot_pairs 让「搭配同现」的组合排前面，但只是加分，不锁死候选。",
+    "name": "甜卿-多场景通用套（代发200-300）",
+    "sources": {
+      "A": "E:/价册/甜卿品牌管理-2027春节特刊11.6新-3.xlsx"
+    },
+    "price": {
+      "field": "代发价",
+      "sum_min": 200,
+      "sum_max": 300,
+      "ratio_min": 1.9,
+      "round_to": 5
+    },
+    "category": {
+      "unique_subcat": true,
+      "scene_name": "全场景通用",
+      "scene": "待客/送礼/办公室/夜宵都能用（同一场景簇内通搭）",
+      "scene_desc": "一套跨多个休闲场景，靠同簇通搭品撑结构；不掺米面粮油（一个方案只服务一个场景）",
+      "exclude": [
+        "品名 含 赠品",
+        "品名 含 辣"
+      ],
+      "clusters": [
+        "snack"
+      ],
+      "slots": [
+        {
+          "name": "坚果",
+          "match": [
+            "大类 含 坚果"
+          ],
+          "count": 1
+        },
+        {
+          "name": "糕点",
+          "any": [
+            "大类 = 糕点",
+            "大类 = 焙烤食品"
+          ],
+          "count": 1
+        },
+        {
+          "name": "肉休食",
+          "any": [
+            "大类 = 熟肉制品",
+            "大类 含 肉及肉制品"
+          ],
+          "count": 1
+        },
+        {
+          "name": "糖巧",
+          "any": [
+            "大类 含 糖果",
+            "大类 = 巧克力"
+          ],
+          "count": 1
+        },
+        {
+          "name": "茶或咖啡",
+          "any": [
+            "产品分类 = 茶叶花草茶",
+            "产品分类 = 咖啡"
+          ],
+          "count": 1
+        },
+        {
+          "name": "饮料",
+          "any": [
+            "大类 含 饮料",
+            "产品分类 = 饮料果汁"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    "other": {
+      "max_sets": 6,
+      "candidate_top": 40,
+      "brand_max_sets": 2,
+      "item_max_reuse": 1,
+      "name_max_reuse": 1,
+      "brand_tier": [
+        "S",
+        "A",
+        "B"
+      ]
+    },
+    "pairing": {
+      "enabled": true,
+      "bonus": 0.1,
+      "cap": 0.2,
+      "hot_pairs": [
+        {
+          "label": "大米+食用油",
+          "a": [
+            "大类 = 大米"
+          ],
+          "b": [
+            "大类 = 植物油"
+          ]
+        },
+        {
+          "label": "牛奶+坚果",
+          "a": [
+            "大类 含 乳制品"
+          ],
+          "b": [
+            "大类 含 坚果"
+          ]
+        },
+        {
+          "label": "肉休食+糖巧",
+          "a": [
+            "大类 = 熟肉制品"
+          ],
+          "b": [
+            "大类 含 糖果"
+          ]
+        },
+        {
+          "label": "糖巧+坚果",
+          "a": [
+            "大类 含 糖果"
+          ],
+          "b": [
+            "大类 含 坚果"
+          ]
+        }
+      ]
+    }
+  },
+  "示例7_按方案分组工作表": {
+    "name": "甜卿-双方案分组（元旦礼包+春节礼包）",
+    "_说明": "同方案所有场景配同一个 tier → 落同一张工作表；页面缩放默认40%；同表品名自动去重，不用写 name_unique_scope。",
+    "price": {
+      "field": "京东/顺丰代发价",
+      "ratio_min": 1.5,
+      "round_to": 5
+    },
+    "category": {
+      "scenarios": [
+        {
+          "name": "元旦待客礼盒",
+          "scene": "元旦待客",
+          "tier": "元旦礼包",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 280,
+            "sum_max": 300
+          },
+          "slots": [
+            {
+              "name": "坚果",
+              "any": [
+                "大类 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "肉休食",
+              "any": [
+                "大类 含 肉及肉制品"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "春节走亲访友",
+          "scene": "春节走亲访友",
+          "tier": "春节礼包",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 460,
+            "sum_max": 500
+          },
+          "slots": [
+            {
+              "name": "坚果",
+              "any": [
+                "大类 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "糕点",
+              "any": [
+                "大类 含 糕点"
+              ],
+              "count": 1
+            },
+            {
+              "name": "饮料",
+              "any": [
+                "大类 含 饮料"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "other": {
+      "name_unique_scope": "tier"
+    }
+  },
+  "示例8_品牌覆盖优先全礼盒": {
+    "name": "甜卿-双档礼包（品牌覆盖优先·全礼盒）",
+    "_说明": "每个品牌尽量1-2套、重点覆盖定制品牌、只要礼品装；品牌覆盖优先于同表品名唯一，允许重复产品并在说明页披露。",
+    "price": {
+      "field": "京东/顺丰代发价",
+      "ratio_min": 1.5,
+      "round_to": 5
+    },
+    "category": {
+      "scenarios": [
+        {
+          "name": "元旦待客礼盒",
+          "scene": "元旦待客",
+          "tier": "元旦礼包",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 280,
+            "sum_max": 300
+          },
+          "slots": [
+            {
+              "name": "坚果",
+              "any": [
+                "大类 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "糕点",
+              "any": [
+                "大类 含 糕点"
+              ],
+              "count": 1
+            },
+            {
+              "name": "肉休食",
+              "any": [
+                "大类 含 肉及肉制品"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "春节年货礼盒",
+          "scene": "春节年货",
+          "tier": "春节礼包",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 460,
+            "sum_max": 500
+          },
+          "slots": [
+            {
+              "name": "坚果",
+              "any": [
+                "大类 含 坚果"
+              ],
+              "count": 1
+            },
+            {
+              "name": "糕点",
+              "any": [
+                "大类 含 糕点"
+              ],
+              "count": 1
+            },
+            {
+              "name": "肉休食",
+              "any": [
+                "大类 含 肉及肉制品"
+              ],
+              "count": 1
+            },
+            {
+              "name": "饮料",
+              "any": [
+                "大类 含 饮料"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    "other": {
+      "gift_only": true,
+      "brand_cover_first": true,
+      "brand_max_sets": 2,
+      "brand_cap_hard": false,
+      "name_unique_across_sets": false,
+      "name_unique_hard": false,
+      "reuse_fallback": true,
+      "name_unique_scope": "tier"
+    }
+  },
+  "示例9_米面粮油礼盒加实用双装型": {
+    "_说明": "用户 2026-12-11 需求：米面粮油类既有礼盒装套、也有实用装套，按需求价格走，同档位放同一张工作表、不同档位分开。做法：同一个 tier 下写两个场景——礼盒场景槽位 pack_type=gift，实用场景槽位 pack_type=practical；render 按 tier 分组自然把两类套并进同一张档位表。任一槽位写了 pack_type 即启用装型模式，全局 gift_only 的一刀切让位给槽级过滤；实用装按品名规格词（kg/L/桶/袋/大米/花生油等）识别，礼盒优先。不写 pack_type 的历史任务行为逐字节不变。",
+    "name": "甜卿-米面粮油礼盒+实用双装型",
+    "price": {
+      "field": "京东/顺丰代发价",
+      "ratio_min": 1.5,
+      "round_to": 5
+    },
+    "category": {
+      "scenarios": [
+        {
+          "name": "300档-礼盒套",
+          "scene": "米面粮油",
+          "tier": "300",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 280,
+            "sum_max": 300
+          },
+          "slots": [
+            {
+              "name": "礼盒米面",
+              "pack_type": "gift",
+              "any": [
+                "品名 含 杂粮",
+                "品名 含 粥",
+                "品名 含 米"
+              ],
+              "count": 1
+            },
+            {
+              "name": "礼盒杂粮",
+              "pack_type": "gift",
+              "any": [
+                "品名 含 杂粮",
+                "品名 含 小米"
+              ],
+              "count": 1
+            },
+            {
+              "name": "礼盒油",
+              "pack_type": "gift",
+              "any": [
+                "大类 含 植物油",
+                "品名 含 油"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "300档-实用套",
+          "scene": "米面粮油",
+          "tier": "300",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 280,
+            "sum_max": 300
+          },
+          "slots": [
+            {
+              "name": "大米实用",
+              "pack_type": "practical",
+              "any": [
+                "品名 含 大米",
+                "品名 含 五常"
+              ],
+              "count": 1
+            },
+            {
+              "name": "食用油实用",
+              "pack_type": "practical",
+              "any": [
+                "大类 含 植物油",
+                "品名 含 L"
+              ],
+              "count": 1
+            },
+            {
+              "name": "杂粮实用",
+              "pack_type": "practical",
+              "any": [
+                "品名 含 杂粮",
+                "品名 含 小米"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "unique_nature": true,
+      "clusters": [
+        "staple"
+      ]
+    },
+    "other": {
+      "brand_tier": [
+        "S",
+        "A",
+        "B"
+      ]
+    }
+  },
+  "示例10_场景锚点套加主品唯一_两个可选开关": {
+    "_说明": "两个可选开关,默认都关。anchor_scene_sets=固定套主品(周黑鸭/袋鼠先生/特诺娜)随场景出方案; main_item_unique_only=同档位只看主品不重复、副品可复用。点名才开,不替换默认L0-3品名唯一。",
+    "name": "示例-场景锚点套与主品唯一",
+    "price": {
+      "field": "代发价",
+      "sum_min": 150,
+      "sum_max": 170
+    },
+    "category": {
+      "scenarios": [
+        {
+          "name": "元旦福利·零食乳品",
+          "scene": "单位元旦福利／零食茶歇与乳品营养",
+          "clusters": [
+            "snack",
+            "breakfast"
+          ],
+          "tier": "零食乳品",
+          "max_sets": 3,
+          "price": {
+            "sum_min": 150,
+            "sum_max": 170
+          },
+          "slots": [
+            {
+              "name": "糕点礼盒",
+              "pack_type": "gift",
+              "any": [
+                "产品分类 含 糕点饼干",
+                "产品分类 含 烘焙面点"
+              ],
+              "count": 1
+            },
+            {
+              "name": "坚果炒货礼盒",
+              "pack_type": "gift",
+              "any": [
+                "产品分类 含 坚果炒货"
+              ],
+              "count": 1
+            },
+            {
+              "name": "牛奶乳品礼盒",
+              "pack_type": "gift",
+              "any": [
+                "产品分类 含 牛奶乳品"
+              ],
+              "count": 1
+            }
+          ]
+        },
+        {
+          "name": "米油粮油·实用套",
+          "scene": "单位元旦福利／米面粮油实用",
+          "clusters": [
+            "staple"
+          ],
+          "tier": "米油粮油",
+          "max_sets": 2,
+          "price": {
+            "sum_min": 150,
+            "sum_max": 170
+          },
+          "slots": [
+            {
+              "name": "大米实用",
+              "pack_type": "practical",
+              "any": [
+                "品名 含 大米"
+              ],
+              "count": 1
+            },
+            {
+              "name": "食用油实用",
+              "pack_type": "practical",
+              "any": [
+                "大类 含 植物油"
+              ],
+              "count": 1
+            },
+            {
+              "name": "杂粮实用",
+              "pack_type": "practical",
+              "any": [
+                "品名 含 杂粮"
+              ],
+              "count": 1
+            }
+          ]
+        }
+      ],
+      "unique_nature": true
+    },
+    "other": {
+      "anchor_scene_sets": true,
+      "main_item_unique_only": true,
+      "_开关说明": "anchor_scene_sets: true=出周黑鸭/袋鼠先生/特诺娜三个场景锚点套(配置见assets/anchor.scene.sets.json); main_item_unique_only: true=副品可跨套复用。两个都默认false,只在用户点名时开。"
+    }
+  }
+}

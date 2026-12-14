@@ -1,0 +1,21 @@
+# 历史备份与本地临时文件
+*.bak
+*.bak_*
+*.bak.*
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 运行产物（组合方案输出 / 中间快照）
+build/
+build_*/
+output/
+deliver/
+*.log
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini

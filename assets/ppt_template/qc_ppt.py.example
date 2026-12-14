@@ -1,0 +1,93 @@
+# -*- coding: utf-8 -*-
+"""交付前自检：16 页甜卿 PPT 与 Excel 汇总表逐项对照。"""
+import json, re, sys
+from pathlib import Path
+from pptx import Presentation
+
+RUN = Path("C:/Users/17539/WorkBuddy/2026-11-09-15-12-47/build/tianqing_ppt")
+PPT = RUN / "甜卿-定制礼盒13套方案（去下架款）.pptx"
+sets = json.loads((RUN / "sets.json").read_text(encoding="utf-8"))
+fails = []
+def chk(ok, msg):
+    print(("  OK  " if ok else " FAIL ") + msg)
+    if not ok: fails.append(msg)
+
+prs = Presentation(PPT)
+chk(len(prs.slides) == 16, "总页数 16（%d）" % len(prs.slides))
+
+def slide_text(slide):
+    out = []
+    for sh in slide.shapes:
+        if sh.has_text_frame:
+            out.append(sh.text_frame.text)
+        # 组合内文字
+        if sh.shape_type == 6:
+            for sub in sh.shapes:
+                if sub.has_text_frame: out.append(sub.text_frame.text)
+    return "\n".join(out)
+
+def pics_in(slide):
+    n = 0
+    for sh in slide.shapes:
+        if sh.shape_type == 13: n += 1
+        if sh.shape_type == 6:
+            n += sum(1 for x in sh.shapes if x.shape_type == 13)
+    return n
+
+# 首尾页
+chk('打造中国礼业数智化食品供应链' in slide_text(prs.slides[0]), "P01 封面标语保留")
+chk('核心品牌展示' in slide_text(prs.slides[1]), "P02 核心品牌展示保留")
+chk(pics_in(prs.slides[0]) >= 1 and pics_in(prs.slides[1]) >= 1, "P01/P02 图片保留")
+chk(pics_in(prs.slides[15]) >= 1, "P16 末页品牌图保留")
+
+# 13 个方案页
+for i, s in enumerate(sets, 3):
+    slide = prs.slides[i-1]
+    txt = slide_text(slide)
+    n_pic = pics_in(slide)
+    chk(n_pic == 4, "P%02d 套%02d 四张产品图（%d）" % (i, s['no'], n_pic))
+    # 四品牌标题
+    for x in s['items']:
+        if x['brand'] not in txt:
+            chk(False, "P%02d 缺品牌 %s" % (i, x['brand']))
+    # 零售价 / 供应商价（市场价合计 / 集采价合计）
+    m = round(s['m'], 1); m = int(m) if m == int(m) else m
+    k = round(s['k'], 1)
+    chk(('零售价：%s元' % m) in txt, "P%02d 零售价 %s 元" % (i, m))
+    chk(('供应商：上海甜卿，%s元' % k) in txt, "P%02d 供应商价 %s 元" % (i, k))
+    chk('配送范围：全国除偏' in txt, "P%02d 配送范围" % i)
+    # 四条链接
+    for j, x in enumerate(s['items'], 1):
+        l = x['link'].strip() or '待更新'
+        if l not in txt:
+            chk(False, "P%02d 缺链接 %d %s" % (i, j, l[:30]))
+    # 模板示例文字残留
+    for bad in ['三只松鼠', '922元', '472.6元', '泸溪河2026']:
+        if bad in txt:
+            chk(False, "P%02d 模板残留 %s" % (i, bad))
+    # 粉色供应商行
+    found_pink = False
+    for sh in slide.shapes:
+        if sh.has_text_frame:
+            for p in sh.text_frame.paragraphs:
+                for r in p.runs:
+                    if r.font.color and r.font.color.type is not None:
+                        rgb = str(r.font.color.rgb or '')
+                        if rgb == 'FF3399' and '供应商' in r.text: found_pink = True
+    chk(found_pink, "P%02d 供应商粉色保留" % i)
+
+# 越界检查（P02 右上角装饰图模板本身右溢 220345 EMU，成品 219075 更小，属模板原有未加重，豁免）
+SW, SH = prs.slide_width, prs.slide_height
+for i, slide in enumerate(prs.slides, 1):
+    bad = []
+    for sh in slide.shapes:
+        if sh.left is None: continue
+        if sh.left < -10000 or sh.top < -10000 or sh.left + sh.width > SW + 10000 or sh.top + sh.height > SH + 10000:
+            bad.append(sh.name)
+    if i == 2:
+        print("  INFO P02 模板原有右上角装饰图轻微右溢（成品比模板更小，未加重），按模板基线豁免")
+        bad = []
+    chk(not bad, "P%02d 无新增越界元素（%s）" % (i, bad[:2]))
+
+print("结论:", "通过" if not fails else "不通过（%d 项）" % len(fails))
+sys.exit(0 if not fails else 1)

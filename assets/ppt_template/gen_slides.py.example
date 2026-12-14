@@ -1,0 +1,159 @@
+# -*- coding: utf-8 -*-
+"""基于模板 03.slide，为 13 套方案生成成品页 DSL。
+做法：解析 txBody JSON，按 20 段模板结构逐段换文本（保留每段首 run 的格式，
+末段粉色原样保留、空段原样保留），再序列化写回；四张图复制到 assets 后改 src。
+"""
+import json, re, shutil, os
+from pathlib import Path
+
+RUN = Path("C:/Users/17539/WorkBuddy/2026-11-09-15-12-47/build/tianqing_ppt")
+TPL = RUN / "template"
+OUT = RUN / "slides"
+OUT.mkdir(exist_ok=True)
+sets = json.loads((RUN / "sets.json").read_text(encoding="utf-8"))
+tpl = (TPL / "slides/03.slide").read_text(encoding="utf-8")
+
+def cat_of(name):
+    n = str(name)
+    rules = [
+        ("牛奶", ["纯牛奶", "牛奶", "酪蛋白"]), ("橄榄油", ["橄榄油"]), ("山茶油", ["山茶油"]),
+        ("紫苏籽油", ["紫苏籽油"]), ("食用油", ["食用油"]), ("茶", ["毛峰", "茶礼", "果茶", "茶叶"]),
+        ("坚果", ["坚果", "瓜子", "果仁"]), ("巧克力", ["软心", "巧克力"]),
+        ("糕点", ["糕点", "酥", "礼饼", "蛋糕", "什锦"]),
+        ("肉卤味", ["牛肉", "鸭", "卤", "腊味", "肉食", "猪肉脯", "肉肉"]),
+        ("海鲜", ["海鲜", "水产"]), ("果汁饮料", ["果汁", "椰子水", "NFC", "山楂", "饮料", "山楂"]),
+        ("茶", ["茶·", "毛峰", "果茶", "茶叶"]),
+        ("杂粮", ["杂粮", "燕麦", "谷物", "玉米"]), ("粥羹食养", ["米稀", "食养", "饼干"]),
+        ("零食礼包", ["零食", "礼包"]),
+    ]
+    for cat, kws in rules:
+        if any(k in n for k in kws): return cat
+    # 兜底按品牌
+    for cat, kws in [("糕点", ["春光", "澳门永辉"]), ("坚果", ["沃隆", "阿明", "百草味"]),
+                     ("茶", ["奈雪"]), ("肉卤味", ["袋鼠", "皇上皇"]), ("零食礼包", ["神探"])]:
+        if any(k in str(name) for k in kws): return cat
+    return "礼盒"
+
+def weight_of(spec):
+    s = str(spec); g = ml = 0.0
+    for m in re.finditer(r'([\d.]+)\s*(kg|g|ml|mL|ML)', s):
+        v = float(m.group(1)); u = m.group(2).lower()
+        if u == 'kg': g += v * 1000
+        elif u == 'g': g += v
+        else: ml += v
+    if not g and not ml:
+        m = re.search(r'(\d+(?:\.\d+)?)\s*\*\s*(\d+)', s)
+        if m: g = float(m.group(1)) * int(m.group(2))
+    parts = []
+    if g: parts.append('%dg' % round(g))
+    if ml: parts.append('%dml' % round(ml))
+    return '+'.join(parts) or '礼盒'
+
+def prepare_text(s):
+    items = s['items']
+    brands = [x['brand'] for x in items]
+    cats = []
+    for x in items:
+        c = cat_of(x['name'])
+        if c not in cats: cats.append(c)
+    gsum = msum = 0.0
+    for x in items:
+        sp = str(x['spec']); g = ml = 0.0
+        for m in re.finditer(r'([\d.]+)\s*(kg|g|ml|mL|ML)', sp):
+            v = float(m.group(1)); u = m.group(2).lower()
+            if u == 'kg': g += v * 1000
+            elif u == 'g': g += v
+            else: ml += v
+        if not g and not ml:
+            m = re.search(r'(\d+(?:\.\d+)?)\s*\*\s*(\d+)', sp)
+            if m: g = float(m.group(1)) * int(m.group(2))
+        gsum += g; msum += ml
+    wparts = []
+    if gsum: wparts.append('%dg' % round(gsum))
+    if msum: wparts.append('%dml' % round(msum))
+    title = '%s %s组合（净含量%s）' % ('/'.join(brands), ''.join(cats), '+'.join(wparts) or '见规格')
+    def strip_brand(brand, name):
+        n = str(name)
+        b = str(brand)
+        # 品名以品牌开头时剥掉前缀（模板示例是「品牌 品名正文」，不带重复品牌）
+        if n.startswith(b):
+            rest = n[len(b):].lstrip()
+            if rest: return rest
+        return n
+    lines = ['%s %s' % (x['brand'], strip_brand(x['brand'], x['name'])) for x in items]
+    retail = round(s['m'], 1); retail = int(retail) if retail == int(retail) else retail
+    supply = round(s['k'], 1)
+    links = []
+    for i, x in enumerate(items, 1):
+        l = x['link'].strip() or '待更新'
+        links.append('%d、%s' % (i, l))
+    return [title, '', *lines, '', '', '零售价：%s元' % retail, '', '',
+            '配送范围：全国除偏', '', '京东链接：', *links, '',
+            '供应商：上海甜卿，%s元' % supply]
+
+def extract_body(s):
+    i = s.index('txBody={{') + len('txBody={{')
+    d = 0; ins = False; esc = False; j = i
+    while j < len(s):
+        c = s[j]
+        if ins:
+            if esc: esc = False
+            elif c == '\\': esc = True
+            elif c == '"': ins = False
+        else:
+            if c == '"': ins = True
+            elif c == '{': d += 1
+            elif c == '}':
+                d -= 1
+                if d == -1: break
+        j += 1
+    return i, j, json.loads('{' + s[i:j] + '}')
+
+# 图片复制到 template/assets
+for i, s in enumerate(sets, 1):
+    for j, it in enumerate(s['items']):
+        cands = list((RUN / "pics").glob("r%02d.*" % it['row']))
+        if not cands: raise RuntimeError("缺图 row %d" % it['row'])
+        shutil.copyfile(cands[0], TPL / "assets" / ("set%02d_%d%s" % (i, j, cands[0].suffix)))
+
+for i, s in enumerate(sets, 1):
+    txt = tpl
+    _, _, body = extract_body(txt)
+    paras = prepare_text(s)
+    assert len(paras) == 20, (i, len(paras))
+    for p, newtext in zip(body['p'], paras):
+        runs = p.get('egTextRun') or []
+        if not newtext:
+            p['egTextRun'] = []
+            continue
+        if runs:
+            first = runs[0]
+            if 'r' in first:
+                first['r']['t'] = newtext
+            else:
+                first['r'] = {"t": newtext, "rPr": {"sz": 1600, "b": True}}
+            p['egTextRun'] = [first]
+        else:
+            # 空段要填新文字：借用模板第 2 段（产品清单）的首 run 格式
+            ref = body['p'][2]['egTextRun'][0]
+            import copy
+            nr = copy.deepcopy(ref)
+            nr['r']['t'] = newtext
+            p['egTextRun'] = [nr]
+    raw = json.dumps(body, ensure_ascii=False, separators=(',', ':'))
+    bi, bj, _ = extract_body(txt)
+    # 模板写法是 txBody={{ <json对象内容> }}，bi 指向 JSON 的起始 '{'，bj 指向其结束 '}'
+    # json.dumps 自带外层 {}，这里去掉，避免写成三重大括号
+    txt = txt[:bi] + raw[1:-1] + txt[bj:]
+    for j in range(4):
+        m = re.search(r'(<Picture id="0000c%d" src=")([^"]+)(")' % (4+j), txt)
+        if not m: raise RuntimeError("图片槽 %d 缺失" % (4+j))
+        ext = list((RUN/"pics").glob("r%02d.*" % s['items'][j]['row']))[0].suffix.lstrip('.')
+        txt = txt[:m.start(2)] + ('assets\\set%02d_%d.%s' % (i, j, ext)) + txt[m.end(2):]
+    (OUT / ("%02d.slide" % (i+2))).write_text(txt, encoding="utf-8")
+
+for src, dst in [("01.slide","01.slide"),("02.slide","02.slide"),("05.slide","16.slide")]:
+    shutil.copyfile(TPL/"slides"/src, OUT/dst)
+print("生成 slides:", len(list(OUT.glob('*.slide'))))
+print("套01 标题:", prepare_text(sets[0])[0])
+print("套01 供应商:", prepare_text(sets[0])[-1])

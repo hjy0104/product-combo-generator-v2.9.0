@@ -1,0 +1,131 @@
+# -*- coding: utf-8 -*-
+"""单品 PPT 自检：页序 / 模板页保留 / 每页字段回源 / 产品图 sha1 / 文字越界 / 模板残留。"""
+import hashlib
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+from pptx import Presentation
+
+WORK = Path(r'C:/Users/17539/WorkBuddy/2026-11-09-15-12-47/build/single200')
+PPT = Path(sys.argv[1] if len(sys.argv) > 1 else
+           r'C:/Users/17539/WorkBuddy/2026-11-09-15-12-47/build/danpin_ppt/output/甜卿-定制单品介绍（集采200-250·3款）V1.pptx')
+TPL = Path(r'C:/Users/17539/.workbuddy/skills/product-combo-generator/assets/ppt_template/甜卿单品模板-9.2.pptx')
+
+checks, errors = [], []
+
+
+def ok(cond, label):
+    (checks if cond else errors).append(label)
+
+
+def fmt(v):
+    if v is None:
+        return '/'
+    return ('%.2f' % float(v)).rstrip('0').rstrip('.')
+
+
+def strip_brand(name, brand):
+    n, b = str(name or '').strip(), str(brand or '').strip()
+    if b and n.lower().startswith(b.lower()):
+        rest = n[len(b):].lstrip(' -—_')
+        if rest:
+            return rest
+    return n
+
+
+recs = json.load(open(WORK / 'picked_records.json', encoding='utf-8'))
+picks = json.load(open(WORK / 'picks.json', encoding='utf-8'))['picks']
+sources = json.load(open(WORK / 'sources.json', encoding='utf-8'))
+idx = json.load(open(WORK / 'images_index.json', encoding='utf-8'))
+zsrc = {t: zipfile.ZipFile(p) for t, p in sources.items()}
+
+prs = Presentation(str(PPT))
+tpl = Presentation(str(TPL))
+n_item = len(picks)
+ok(len(prs.slides) == len(tpl.slides) - 1 + n_item,
+   '页数 = 模板 %d 页 - 样板页 1 + 产品 %d = %d（实际 %d）'
+   % (len(tpl.slides), n_item, len(tpl.slides) - 1 + n_item, len(prs.slides)))
+
+# 封面 / 品牌墙 / 末页：与模板逐字一致
+for pi, tpl_pi, label in ((0, 0, '封面'), (1, 1, '核心品牌展示页'), (-1, -1, '末页')):
+    a, b = prs.slides[pi], tpl.slides[tpl_pi]
+    ta = [sh.text_frame.text for sh in a.shapes if sh.has_text_frame]
+    tb = [sh.text_frame.text for sh in b.shapes if sh.has_text_frame]
+    ok(ta == tb, '%s文字与模板一致（%s）' % (label, ta))
+    pa = [hashlib.sha1(sh.image.blob).hexdigest() for sh in a.shapes if sh.shape_type == 13]
+    pb = [hashlib.sha1(sh.image.blob).hexdigest() for sh in b.shapes if sh.shape_type == 13]
+    ok(pa == pb, '%s图片与模板字节一致（%d 张）' % (label, len(pa)))
+
+# 单品页逐页回源
+SW = prs.slide_width
+for k, pid in enumerate(picks):
+    r = recs[pid]
+    s = prs.slides[2 + k]
+    label = 'P%d %s' % (3 + k, r.get('品牌'))
+    txts = [sh.text_frame.text for sh in s.shapes if sh.has_text_frame]
+    ok(len(txts) == 1, '%s：单品页只有 1 个文本框' % label)
+    t = txts[0] if txts else ''
+    brand = str(r.get('品牌') or '')
+    j, m = r.get('集采价'), r.get('市场价')
+    ok('品牌：' + brand in t, '%s：品牌行正确' % label)
+    ok('品名：' + strip_brand(r.get('品名'), brand) in t, '%s：品名行正确' % label)
+    ok('规格：' + str(r.get('规格') or '/') in t, '%s：规格行正确' % label)
+    ok('集采价：' + fmt(j) + '¥' in t, '%s：集采价 %s 与价册一致' % (label, fmt(j)))
+    ok('售价：' + fmt(m) + '¥' in t, '%s：售价 %s 与市场价一致' % (label, fmt(m)))
+    link = str(r.get('链接') or '')
+    ok(link and link in t, '%s：电商链接正确' % label)
+    n_ip = len([x for x in str(r.get('内配') or '').split('\n') if x.strip()])
+    ok(t.count('，') >= n_ip - 2, '%s：内配 %d 项已用逗号连成一段' % (label, n_ip))
+    for bad in ('繁华坚果零食2241g', '134.2', '328¥', '10227422185248'):
+        ok(bad not in t and bad not in ''.join(txts), '%s：无模板残留「%s」' % (label, bad))
+
+    # 产品图：左侧大图，sha1 与源册原图一致
+    pics = [sh for sh in s.shapes if sh.shape_type == 13]
+    ok(len(pics) == 2, '%s：2 张图（右上装饰 + 产品图）' % label)
+    prod = [sh for sh in pics if sh.left < SW / 2]
+    ok(len(prod) == 1, '%s：产品图在左半边' % label)
+    if prod:
+        media = idx.get(f"{str(r.get('_src'))[:1]}|{r.get('产品图片')}")
+        want = hashlib.sha1(zsrc[str(r.get('_src'))[:1]].read(media)).hexdigest() if media else None
+        got = hashlib.sha1(prod[0].image.blob).hexdigest()
+        ok(got == want, '%s：产品图字节与源册原图一致' % label)
+        ok(prod[0].left >= 0 and prod[0].top >= 0
+           and prod[0].left + prod[0].width <= SW
+           and prod[0].top + prod[0].height <= prs.slide_height,
+           '%s：产品图未越界（%.0f,%.0f %.0fx%.0f）' % (label, prod[0].left / 914400 * 100,
+                                                    prod[0].top / 914400 * 100,
+                                                    prod[0].width / 914400 * 100,
+                                                    prod[0].height / 914400 * 100))
+
+    # 文字越界：文本框底边不超页面
+    tb = [sh for sh in s.shapes if sh.has_text_frame][0]
+    ok(tb.top + tb.height <= prs.slide_height,
+       '%s：文本框不超出页面底部（底边 %.0f / 页高 %.0f）'
+       % (label, (tb.top + tb.height) / 914400 * 100, prs.slide_height / 914400 * 100))
+
+# 集采价红色
+for k in range(n_item):
+    s = prs.slides[2 + k]
+    tb = [sh for sh in s.shapes if sh.has_text_frame][0]
+    red = None
+    for para in tb.text_frame.paragraphs:
+        if para.runs and para.runs[0].text.startswith('集采价：'):
+            try:
+                red = str(para.runs[0].font.color.rgb)
+            except Exception:
+                red = None
+    ok(red == 'FF0000', 'P%d：集采价红色 FF0000（%s）' % (3 + k, red))
+
+summary = '通过 %d 项；不通过 %d 项%s' % (len(checks), len(errors),
+                                        ('：' + '；'.join(errors[:5])) if errors else '')
+json.dump({'ok': not errors, 'checks': len(checks), 'errors': errors, 'summary': summary,
+           'pages': len(prs.slides)}, open(PPT.parent / 'qc_ppt.json', 'w', encoding='utf-8'),
+          ensure_ascii=False, indent=2)
+print(summary)
+for e in errors[:30]:
+    print('  [FAIL]', e)
+sys.exit(1 if errors else 0)

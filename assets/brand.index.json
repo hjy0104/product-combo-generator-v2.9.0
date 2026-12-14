@@ -1,0 +1,21 @@
+{
+  "_说明": "品类品牌索引（2026-12-12 用户拍板，默认打开）：场景→品类→品牌→产品的检索加速。按产品分类聚合，把每个品牌在该品类内定级为四档（独家品牌→入仓品牌→知名品牌→其他），在候选构建 take() 排序键里作为同档内的次级排序维度，插在 catalog_order_rank（目录行序）之前生效。这是软排序，不硬过滤、不改四档收敛(_mark_level)、不动售罄/白名单/倍率/场景簇/性质族/品名唯一/口径23双标签内知名度。数据缺失静默降级+warn，不中止、不伪造。",
+  "_与category_brand_map的区别": "旧的 category.brand.map.json 是静态头部品牌表（用户已明确否定『头部品牌』），键名 category_brand_map，保留但默认关闭向后兼容。本文件 brand_index 是品类内动态聚合的品牌级分层（独家/入仓/知名/其他），键名 brand_index，二者互不干扰、不同时加分。",
+  "_生效位置": "键序：命中槽位偏好 → _mark_level(口径7四档) → dual_brand_tier_key(口径23) → [brand_index 品牌级，本文件] → catalog_order_rank(口径30目录行序) → -倍率（既有死键，本次不动）。放在 catalog_order_rank 之前是为了不当死键（catalog_order_rank 是全序唯一键，排它之后的键永远拿不到决定权）。",
+  "_口径30披露": "同档内品牌级分层优先于目录行序；四档收敛与双标签内知名度口径不变；同品牌级内部仍按目录行序。属用户显式新指令的排序维度。",
+  "_作用域": "按产品分类(产品池字段『产品分类』)品类内聚合，基于目录全局池(base)计算、不被本单价格/礼盒/场景过滤反向改变。品牌键用 brand_parts 归一(多品牌单元格拆分)。",
+  "_降级": "若某品类内没有任何独家/入仓品牌，或目录字段缺失，该品类品牌级键返回中性值(0)，回落下游键(目录行序/倍率)，打 [warn] 点名品类，绝不 abort、绝不凭空补字段。",
+  "version": "1.0_20261212",
+  "enabled": true,
+  "levels": {
+    "exclusive_brand": "该(品类,品牌)下 _catalog_exclusive_tag=='是' 的产品数 >= exclusive_min_count → T0",
+    "warehouse_brand": "否则 _catalog_warehouse_tag=='是' 的产品数 >= warehouse_min_count → T1",
+    "known_brand": "否则 brand_tier in [S,A] 或 priority_tags/_catalog_brand_tags 含『知名』 → T2",
+    "other": "其余 → T3"
+  },
+  "exclusive_min_count": 1,
+  "warehouse_min_count": 1,
+  "_阈值说明": "默认不设硬门槛(>=1即可)，用『独家/入仓产品件数』作同层级内的次级排序(件数多者优先)，防止1件偶然独家就压过深耕品牌；是否提高到>=2属用户拍板项，改动只动这两个数。",
+  "tier_scores": {"T0": 0, "T1": 1, "T2": 2, "T3": 3},
+  "off_switch": "单任务关闭：rules.brand_index.enabled=false（顶层键）。默认 enabled=true，只影响新跑方案，历史交付与档案库不追溯。"
+}
