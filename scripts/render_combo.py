@@ -1045,9 +1045,14 @@ def selection_lines(combos, rules, recs=None):
         if int(msl.get('tier_count') or 0) >= 4:
             n_exclusive = sum(1 for it in items if it.get('mark') == 1)
             n_brand = sum(1 for it in items if it.get('mark') == 2)
-            out.append(('· 选品四档优先：①【独家】+【入仓】双标签 → ②仅【独家】 → ③知名品牌'
-                        ' → ④其他合适搭配。槽位最优档够件数就只用最优档，不够才逐档补齐；'
-                        '跨方案先逐档比较件数，同档再按原有评分与品牌覆盖规则。', False))
+            if o.get('mark_order_legacy'):
+                _t4 = ('①【独家】+【入仓】双标签 → ②仅【独家】 → ③知名品牌 → ④其他合适搭配'
+                       '（旧四档口径，rules.other.mark_order_legacy=true 本次恢复）')
+            else:
+                _t4 = ('①【独家】+【入仓】双标签 → ②仅【入仓】 → ③仅【独家】 → ④标品'
+                       '（2026-12-16 新默认，入仓优先于独家）')
+            out.append(('· 选品四档优先：%s。槽位最优档够件数就只用最优档，不够才逐档补齐；'
+                        '跨方案先逐档比较件数，同档再按原有评分与品牌覆盖规则。' % _t4, False))
             if (sel.get('top_priority') or {}).get('dual_brand_tier_first', True):
                 out.append(('· 双标签内品牌知名度：四档优先级不变；第0档【独家】+【入仓】内部'
                             '先按品牌知名度 S＞A＞B，同级品牌内再比较倍率、价格与搭配条件。'
@@ -1069,12 +1074,25 @@ def selection_lines(combos, rules, recs=None):
                 _dl = {'tier': '同一 Sheet/档位', 'run': '整份交付', 'scenario': '同一套餐/场景'}.get(_ds, _ds)
                 out.append(('· 双标签品牌去重：%s内，选中【独家】+【入仓】产品后，后续方案跳过该品牌；'
                             '不同档位互不影响，固定套锚点豁免。' % _dl, False))
-            out.append(('  本版：方案内 双标签 %d 件 / 仅独家 %d 件 / 知名品牌 %d 件 / 其他 %d 件'
-                        '（共 %d 件）；槽位收敛到第 0/1/2/3 档 %d/%d/%d/%d 个，回退 %d 个。'
-                        % (n_mark, n_exclusive, n_brand, len(items) - n_mark - n_exclusive - n_brand,
-                           len(items), msl.get('narrowed_l0', 0), msl.get('narrowed_l1', 0),
+            if o.get('mark_order_legacy'):
+                _l4 = ('  本版：方案内 双标签 %d 件 / 仅独家 %d 件 / 知名品牌 %d 件 / 其他 %d 件'
+                       '（共 %d 件）' % (n_mark, n_exclusive, n_brand,
+                                        len(items) - n_mark - n_exclusive - n_brand, len(items)))
+            else:
+                _l4 = ('  本版：方案内 双标签 %d 件 / 仅入仓 %d 件 / 仅独家 %d 件 / 标品 %d 件'
+                       '（共 %d 件）' % (n_mark, n_exclusive, n_brand,
+                                        len(items) - n_mark - n_exclusive - n_brand, len(items)))
+            out.append((_l4 + '；槽位收敛到第 0/1/2/3 档 %d/%d/%d/%d 个，回退 %d 个。'
+                        % (msl.get('narrowed_l0', 0), msl.get('narrowed_l1', 0),
                            msl.get('narrowed_l2', 0), msl.get('narrowed_l3', 0),
                            msl.get('fallback', 0)), False))
+            _scap = o.get('standard_cap_ratio')
+            if _scap is not None and float(_scap) > 0:
+                out.append(('· 标品占比上限（2026-12-16 新默认）：每套标品（非独家非入仓）件数'
+                            ' ≤ floor(本套件数×%.2f)，三端硬约束（枚举剪枝 + 质检独立复算）；'
+                            '设 standard_cap_ratio=0 可本次关闭。' % float(_scap), False))
+            out.append(('· 用户点名禁售（代码层全局硬排除）：备注含「售完即止」、品名含'
+                        '「每日缤纷枣795g」的产品一律不用，rules 覆盖不了。', False))
             lay = [x for x in (msl.get('layers') or []) if x.get('fallback')]
             if lay:
                 out.append(('  以下槽位优先档凑不出预算内组合，已回退到全量候选：%s。'
@@ -1591,6 +1609,36 @@ def staple_unit_lines(combos, rules):
     return out
 
 
+def proportion_lines(combos, rules=None):
+    """固定口径 67 披露：结构配比模板（软参考）目标占比 vs 逐套实测贴合度。
+
+    未启用模板（meta 无 proportion_template）返回空列表 → 说明页零回归。
+    """
+    pt = (combos.get('meta') or {}).get('proportion_template') or {}
+    if not pt.get('active'):
+        return []
+
+    def _pct(xs):
+        return '/'.join('%.0f%%' % (float(x) * 100) for x in (xs or []))
+
+    bits = []
+    for s in pt.get('sets') or []:
+        if s.get('fit') is None:
+            bits.append('%s %d件（与模板 %d 件不符，不参与）'
+                        % (s.get('no'), int(s.get('n') or 0), int(pt.get('n') or 0)))
+        else:
+            bits.append('%s 贴合度%.2f（实测 %s）'
+                        % (s.get('no'), float(s.get('fit')), _pct(s.get('shares'))))
+    kind_txt = ('并重=各件平权、不指定主品' if pt.get('equal')
+                else '主次/金字塔仅做排序参考、不指定主品')
+    return [('· 结构配比模板（固定口径 67）：%s——目标占比 %s（口径=每件%s ÷ 本套Σ%s，降序比对）；'
+             '软参考：只进排序加分（权重 %.2f）、不剪枝、不卡硬约束，%s。逐套实测：%s'
+             % (pt.get('label') or pt.get('id') or '-', _pct(pt.get('shares')),
+                pt.get('basis') or '代发价', pt.get('basis') or '代发价',
+                float(pt.get('weight') or 0.0), kind_txt, '；'.join(bits) or '本版未出套'),
+             False)]
+
+
 def build_sheet3(wb, combos, rules, qc, snap=None, recs=None):
     ws = wb.create_sheet('规则与校验')
     ws.sheet_view.zoomScale = ZOOM
@@ -1619,6 +1667,7 @@ def build_sheet3(wb, combos, rules, qc, snap=None, recs=None):
         (('市场价合计硬门槛：Σ市场价 ≥ %s 元' % p['market_sum_min'], SZ_BODY, False)
          if p.get('market_sum_min') else ('', SZ_BODY, False)),
         *[(t, SZ_BODY, b) for t, b in staple_unit_lines(combos, rules)],
+        *[(t, SZ_BODY, b) for t, b in proportion_lines(combos, rules)],
         (_quote_rule_text(p), SZ_BODY, False),
     ]
     # 自定义口径说明（rules.notes，逐条成行）

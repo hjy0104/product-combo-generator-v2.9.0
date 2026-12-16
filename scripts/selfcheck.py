@@ -20,7 +20,9 @@ scope:
   catalog   目录层：schema/唯一性/字段非空/品牌标签一致/分类归一/倍率标记
   images    图片层：images_index.json 与当前快照 A/B 的 media 映射一致性
   delivery  交付层：交付 xlsx 每行的图 = 该产品本地原图（SHA1 独立真值），文字格 = 源池
-  all       以上全部（默认）
+  golden    冻结回归门禁：用冻结输入重放 gen_combo，输出须逐字节等于冻结基线；
+            另对拍 prop67「口径67 关闭零回归」历史产物。不自动修复，差异转人工。
+  all       以上全部（默认；含 golden）
 
 退出码：0 全绿；1 有失败项（--apply 下为修不好/超收敛上限）；2 参数/环境错误。
 """
@@ -109,12 +111,126 @@ def check_syntax():
                      evidence=f'py_compile 扫描 {len(list(HERE.glob("*.py")))} 个 .py',
                      fix_note='语法错误需人工修复，不自动改代码'))
     out += check_brand_index()
+    out += check_proportion_template()
     out += check_gift_layer()
     out += check_inverted_price()
     out += check_dynamic_count()
     out += check_fallback_ladder()
     out += check_fine_scene_mounts()
+    out += check_mark_order_v2()
     return out
+
+
+def check_mark_order_v2():
+    """2026-12-16 新默认四档 + 标品上限 + 禁售 + 禁 L3 降级——静态挂载核对。
+
+    真值源与产出方独立：读源码 marker 与 selection.json 配置，静态核对三端挂载，
+    不用 gen/QC 自报的 meta。缺挂载只告警转人工（业务口径类，不自动改代码）。
+    """
+    problems = []
+    vals = {}
+    files = {}
+    for name in ('gen_combo.py', 'qc_combo.py', 'render_combo.py',
+                 'run_pipeline.py', 'fallback_relax.py'):
+        try:
+            files[name] = (HERE / name).read_text(encoding='utf-8')
+        except OSError as e:
+            problems.append('%s 读取失败：%s' % (name, e))
+    gc = files.get('gen_combo.py', '')
+    qc = files.get('qc_combo.py', '')
+    rd = files.get('render_combo.py', '')
+    rp = files.get('run_pipeline.py', '')
+    fr = files.get('fallback_relax.py', '')
+
+    # 1) 新四档 mark_level 本体：入仓单（level 1）优先于独家单（level 2）
+    for marker, label in (
+        ("if warehouse:\n            return 1", 'gen mark_level 入仓单=第1档'),
+        ("if exclusive:\n            return 2", 'gen mark_level 独家单=第2档'),
+        ('mark_order_legacy', 'legacy 回退开关'),
+    ):
+        if marker not in gc:
+            problems.append('gen_combo.py 缺 ' + label)
+    # 2) 标品上限三端：gen DFS + gen CP-SAT + QC + render
+    for src, name, markers in (
+        (gc, 'gen_combo.py', [('standard_cap_ratio', 'standard_cap_ratio 读取'),
+                              ("stats['standard_cap']", 'DFS 标品剪枝计数'),
+                              ('_std_expr <= _std_cap', 'CP-SAT 标品约束')]),
+        (qc, 'qc_combo.py', [('std_cap_bad', 'QC 标品超限复核'),
+                             ("checks['标品占比上限']", 'QC 标品披露')]),
+        (rd, 'render_combo.py', [('标品占比上限', '说明页标品上限披露')]),
+    ):
+        for marker, label in markers:
+            if marker not in src:
+                problems.append('%s 缺 ' % name + label)
+    # 3) 用户点名禁售：gen 代码层 + QC 独立复核 + render 披露
+    for src, name, markers in (
+        (gc, 'gen_combo.py', [('def sellout_exclude(', '禁售配置读取'),
+                              ('售完即止', '售完即止硬排除'),
+                              ('每日缤纷枣795g', '每日缤纷枣795g硬排除')]),
+        (qc, 'qc_combo.py', [('sellout_bad', 'QC 禁售复核'),
+                             ("checks['用户点名禁售']", 'QC 禁售披露')]),
+        (rd, 'render_combo.py', [('用户点名禁售', '说明页禁售披露')]),
+    ):
+        for marker, label in markers:
+            if marker not in src:
+                problems.append('%s 缺 ' % name + label)
+    # 4) 默认阶梯移除 L3（三处一致且不含 L3）
+    ladders = {}
+    for name, src, pat in (
+        ('fallback_relax', fr, r"DEFAULT_LADDER\s*=\s*'([^']+)'"),
+        ('gen_combo', gc, r"\('fallback_ladder',\s*'([^']+)'\)"),
+        ('qc_combo', qc, r"or\s+'([^']+)'\)\.split\(','\)"),
+    ):
+        m = re.search(pat, src)
+        ladders[name] = m.group(1).strip() if m else ''
+        if not ladders[name]:
+            problems.append('%s 未找到默认阶梯常量' % name)
+    if ladders:
+        if len(set(ladders.values())) != 1:
+            problems.append('三处默认阶梯不一致：%s' % ladders)
+        if any('L3' in v.split(',') for v in ladders.values() if v):
+            problems.append('默认阶梯仍含 L3（2026-12-16 起须移除，禁止礼盒降级散装）：%s' % ladders)
+    # 5) run_pipeline 透传 --engine
+    if "--engine', args.engine" not in rp:
+        problems.append('run_pipeline.py 未透传 --engine 到 gen_args')
+
+    # 5b) 固定口径 72：预算贴满三端挂载（2026-12-16）
+    gen_src = (SKILL / 'scripts' / 'gen_combo.py').read_text(encoding='utf-8')
+    qc_src_r = (SKILL / 'scripts' / 'qc_combo.py').read_text(encoding='utf-8')
+    if 'def load_budget_fill_min' not in gen_src:
+        problems.append('gen_combo.py 缺 load_budget_fill_min（口径72 派生）')
+    if "budget_fill_min_ratio" not in gen_src:
+        problems.append('gen_combo.py 缺 budget_fill_min_ratio 开关读取')
+    if "checks['预算贴满']" not in qc_src_r:
+        problems.append('qc_combo.py 缺「预算贴满」逐套复算检查')
+    if ('固定口径 72' not in (SKILL / 'SKILL.md').read_text(encoding='utf-8')):
+        problems.append('SKILL.md 缺固定口径 72（预算贴满）')
+
+    # 6) selection.json 配置自洽
+    try:
+        sel = json.loads((SKILL / 'assets' / 'selection.json').read_text(encoding='utf-8'))
+        vals['tiers'] = [t.get('key') for t in (sel.get('marks') or {}).get('tiers') or []]
+        if vals['tiers'][:4] != ['exclusive_warehouse', 'warehouse_only',
+                                'exclusive_only', 'standard']:
+            problems.append('selection.json marks.tiers 不是新四档顺序：%s' % vals['tiers'])
+        mo = sel.get('mark_order') or {}
+        if float(mo.get('standard_cap_ratio') or 0) <= 0:
+            problems.append('selection.json mark_order.standard_cap_ratio 未设为正数')
+        ee = ((sel.get('blacklist') or {}).get('extra_exclude') or {})
+        if '售完即止' not in (ee.get('note_contains') or []):
+            problems.append('selection.json 禁售 note_contains 缺「售完即止」')
+        if '每日缤纷枣795g' not in (ee.get('name_contains') or []):
+            problems.append('selection.json 禁售 name_contains 缺「每日缤纷枣795g」')
+    except (OSError, ValueError) as e:
+        problems.append('selection.json 读取/解析失败：%s' % e)
+
+    return [Check('syntax', '新默认四档/标品上限/禁售/禁L3 挂载完整', not problems,
+                  ('新四档=双标签→入仓→独家→标品；标品上限标准 0.25 三端挂载；'
+                   '禁售硬排除三端挂载；默认阶梯 %s（无 L3）；流水线透传 engine'
+                   % (next(iter(ladders.values())) if ladders else '-'))
+                  if not problems else '；'.join(problems),
+                  evidence='真值=gen/qc/render/run_pipeline/fallback_relax 源码 marker + selection.json（口径 68/69/70/71）',
+                  fix_note='挂载缺失/配置不一致需人工按固定口径修复，不自动改脚本')]
 
 
 def check_dynamic_count():
@@ -446,6 +562,92 @@ def check_brand_index():
                      if not problems else '；'.join(problems),
                      evidence='真值=brand.index.json + gen_combo.py 静态挂载点（口径55）',
                      fix_note='挂载缺失需人工按口径55补 gen_combo.py，不自动改脚本'))
+    return out
+
+
+def check_proportion_template():
+    """结构配比模板（口径67，2026-12-15）挂载完整性——静态校验，独立于交付产物。
+
+    真值：assets/proportion.templates.json（2~8 件：并重/主次/一主多配，占比合计=100、
+    降序、n=len(shares)）+ gen/qc/render 三端挂载点齐全（缺任一 = 软参考静默失效）。
+    只报 FAIL 转人工，不自动改脚本。
+    """
+    out = []
+    problems = []
+    cfg_path = SKILL / 'assets' / 'proportion.templates.json'
+    n_tpl = 0
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding='utf-8'))
+        if not isinstance(cfg, dict):
+            problems.append('配置非 dict')
+        tpls = cfg.get('templates') or []
+        n_tpl = len(tpls)
+        if not tpls:
+            problems.append('templates 为空')
+        ids, labels = set(), set()
+        seen = {}
+        for t in tpls:
+            tid = str(t.get('id') or '')
+            if not tid:
+                problems.append('存在无 id 模板')
+                continue
+            if tid in ids:
+                problems.append('模板 id 重复：%s' % tid)
+            ids.add(tid)
+            lbl = str(t.get('label') or '')
+            if lbl in labels:
+                problems.append('模板中文名重复：%s' % lbl)
+            labels.add(lbl)
+            try:
+                shares = [float(x) for x in (t.get('shares') or [])]
+            except (TypeError, ValueError):
+                problems.append('%s shares 非数值' % tid)
+                continue
+            if len(shares) < 2:
+                problems.append('%s shares 少于 2 项' % tid)
+                continue
+            if abs(sum(shares) - 100.0) > 0.01:
+                problems.append('%s 占比合计 %.2f ≠ 100' % (tid, sum(shares)))
+            if int(t.get('n') or 0) != len(shares):
+                problems.append('%s n=%s ≠ shares 长度 %d' % (tid, t.get('n'), len(shares)))
+            if any(shares[i] < shares[i + 1] - 1e-9 for i in range(len(shares) - 1)):
+                problems.append('%s shares 未按降序排列' % tid)
+            seen[(int(t.get('n') or 0), str(t.get('kind') or ''))] = tid
+        # 2~8 件：并重、主次每件数都要有；一主多配从 3 件起（2 件即一主一次）
+        for n in range(2, 9):
+            for kind in ('equal', 'main_sub'):
+                if (n, kind) not in seen:
+                    problems.append('缺 %d 件 %s 模板' % (n, kind))
+            if n >= 3 and (n, 'pyramid') not in seen:
+                problems.append('缺 %d 件 pyramid 模板' % n)
+        if str(cfg.get('basis') or '') != '代发价':
+            problems.append('basis 应为「代发价」（用户 2026-12-15 拍板按代发价占比）')
+    except (OSError, ValueError) as e:
+        problems.append('配置读取失败：%s' % e)
+    for fname, marker, label in (
+        ('gen_combo.py', 'def load_proportion_template(', 'load_proportion_template 定义'),
+        ('gen_combo.py', 'def proportion_fit(', 'proportion_fit 定义'),
+        ('gen_combo.py', "'proportion_template': rules.get('proportion_template')",
+         'block_rules 透传键'),
+        ('gen_combo.py', 'load_proportion_template(rules)', 'normalize 装载调用'),
+        ('gen_combo.py', "pt.get('active') and num(pt.get('weight'))", 'score_set 软加分挂载'),
+        ('gen_combo.py', "res['meta']['proportion_template']", 'meta 披露写入'),
+        ('qc_combo.py', "checks['结构配比']", 'qc 结构配比复核项'),
+        ('qc_combo.py', "meta.get('proportion_template') or {}", 'qc 读 meta 模板'),
+        ('render_combo.py', 'def proportion_lines(', 'render 说明页披露函数'),
+        ('render_combo.py', 'proportion_lines(combos, rules)', 'render 说明页挂载'),
+    ):
+        try:
+            if marker not in (HERE / fname).read_text(encoding='utf-8'):
+                problems.append('%s 缺 %s' % (fname, label))
+        except OSError as e:
+            problems.append('%s 读取失败：%s' % (fname, e))
+    out.append(Check('syntax', '结构配比模板挂载完整', not problems,
+                     '模板库 %d 条（2–8 件并重/主次/一主多配，占比合计=100，口径=代发价）+ '
+                     'gen/qc/render 三端挂载齐全' % n_tpl
+                     if not problems else '；'.join(problems),
+                     evidence='真值=assets/proportion.templates.json + gen/qc/render 静态挂载点（口径67）',
+                     fix_note='挂载缺失需人工按口径67补脚本，不自动改'))
     return out
 
 
@@ -897,9 +1099,37 @@ def check_delivery(work, xlsx=None):
     return out
 
 
+def check_golden():
+    """冻结回归门禁（2026-12-16）：把 golden_guard 的用例结果转成自检项。
+
+    真值源独立：期望输出冻结在 assets/golden/，由 golden_guard 用当前脚本重放后逐字节对比，
+    不使用渲染表/QC 自己的数据自证。差异只报人工，不自动修（改基线必须显式 --update-baseline）。
+    """
+    try:
+        import golden_guard
+    except Exception as exc:
+        return [Check('golden', '门禁脚本可用', False, f'导入 golden_guard 失败：{exc}')]
+    if not golden_guard.CASES.exists():
+        return [Check('golden', '冻结样本存在', False, f'缺少 {golden_guard.CASES.name}')]
+    cfg = golden_guard.load_json(golden_guard.CASES)
+    out = []
+    for case in cfg.get('cases', []):
+        r = golden_guard.check_case(case)
+        exp = r.get('sha1_expected') or r.get('sha1_left') or '-'
+        act = r.get('sha1_actual') or r.get('sha1_right') or '-'
+        out.append(Check(
+            'golden', f'{case.get("id")}（{r["kind"]}）', r['ok'], r['detail'],
+            evidence=f'expected={exp[:12]} actual={act[:12]} gen_combo={r.get("gen_combo_sha1", "-")[:12]}',
+            detail_extra='；'.join(r.get('diff', [])[:4]),
+        ))
+    return out
+
+
 # ---------------------------------------------------------------- 编排
 def run_all_checks(scope, work, xlsx):
     checks = []
+    if scope in ('all', 'golden'):
+        checks += check_golden()
     if scope in ('all', 'syntax'):
         checks += check_syntax()   # 内含 check_dynamic_count()
         checks += check_fixed_name_scope()
@@ -914,7 +1144,7 @@ def run_all_checks(scope, work, xlsx):
 
 def main():
     ap = argparse.ArgumentParser(description='技能更新后自检自愈闭环')
-    ap.add_argument('--scope', choices=['all', 'syntax', 'catalog', 'images', 'delivery'], default='all')
+    ap.add_argument('--scope', choices=['all', 'syntax', 'catalog', 'images', 'delivery', 'golden'], default='all')
     ap.add_argument('--work', help='交付工作目录（images/delivery 用）')
     ap.add_argument('--xlsx', help='指定交付 xlsx（默认取 work/deliver/*.xlsx）')
     ap.add_argument('--apply', action='store_true', help='实际执行修复（默认只检查不修改）')

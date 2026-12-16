@@ -345,6 +345,9 @@ def main():
                     help='本次强制开启正式跑前预估闸门（口径 50，多档/多场景默认已开）')
     ap.add_argument('--no-estimate-gate', dest='estimate_gate', action='store_false',
                     help='关闭预估闸门（须用户拍板；汇报必须披露「本版未做正式跑前预估」，退出码 8 对应闸门未过）')
+    ap.add_argument('--engine', default='', choices=['', 'dfs', 'cpsat'],
+                    help='组合枚举引擎：留空=按 rules.other.engine（缺省 dfs）；cpsat=OR-Tools（配 cpsat_max_solutions/cpsat_max_time/cpsat_mode）。'
+                         '2026-12-16 起流水线透传到 gen_combo，修复「rules 写了 engine 但 CLI 顶层覆盖」的历史遗漏')
     args = ap.parse_args()
 
     rules_path = Path(args.rules).resolve()
@@ -472,6 +475,8 @@ def main():
         print(f'[跳过枚举] 直接使用 {combos}')
     else:
         gen_args = ['--pool', pool, '--rules', rules_path]
+        if args.engine:
+            gen_args += ['--engine', args.engine]
         if catalog:
             gen_args += ['--catalog', catalog]
         if args.fixed_sets:

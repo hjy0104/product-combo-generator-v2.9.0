@@ -43,7 +43,7 @@ def configure_sum(field):
     R.configure_sum(field)
     COLS, SUM_SRC = R.COLS, R.SUM_SRC
 from gen_combo import (brand_parts, name_key, load_rules, load_selection, match_all, match_clause,
-                       item_ratio_enabled, brands_open_all,
+                       item_ratio_enabled, brands_open_all, sellout_exclude,
                        pair_hit, pair_label, known_brand, mark_level, num, norm_key)
 import nature_map
 import scene_cluster       # 场景簇（一个方案只服务一个场景，用户 2026-11-24 最高优先级）
@@ -524,6 +524,11 @@ def main():
     # 2026-12-09 固定口径 32：档位市场价硬门槛——逐套复算留痕（派生下限来自 gen 写入的 meta）
     mst_scenes = set()
     mst_sets_ok = mst_sets_bad = 0
+    # 2026-12-16 固定口径 72：预算贴满——逐套复算 Σ集采 ≥ sum_max × ratio（硬失败）
+    fill_meta = p.get('_budget_fill_min') or {}
+    fill_on = bool(fill_meta.get('enabled'))
+    fill_scenes = set()
+    fill_sets_ok = fill_sets_bad = 0
     for cb in combos['sets']:
         items = cb['items']
         s = sum(it['k'] for it in items)
@@ -541,6 +546,21 @@ def main():
         if s < lo - 1e-6:
             rule_fail += 1
             fails.append(f'{cb["no"]} 代发合计 {s:.1f} 低于场景「{spec.get("name", "-")}」下限 {lo}')
+        # 固定口径 72：预算贴满——按场景档位价 × ratio 独立复算（不依赖 price_range 是否已抬高）
+        if fill_on:
+            sr = (spec.get('_budget_fill_min') or {}).get('ratio') or fill_meta.get('ratio')
+            ssmax = (spec.get('price_range') or [None, None])[1]
+            ssmax = float(ssmax) if ssmax is not None else float(fill_meta.get('tier_price') or 0)
+            if sr and ssmax:
+                need = round(ssmax * float(sr), 2)
+                fill_scenes.add(cb.get('scene_index'))
+                if s + 1e-6 >= need:
+                    fill_sets_ok += 1
+                else:
+                    fill_sets_bad += 1
+                    rule_fail += 1
+                    fails.append(f'{cb["no"]} 预算未贴满：Σ集采 {s:.1f} < '
+                                 f'{ssmax}×{sr}={need}（固定口径 72）')
         # 倍率门槛优先取场景级（scenarios[].price.ratio_min 是求解器的真实约束），
         # 拿不到才退回全局；否则「为了用真实市场价品牌而单独放宽某套」会被误判违规
         rmin = spec.get('ratio_min')
@@ -967,6 +987,46 @@ def main():
                 + ' 元/%s' % (v.get('unit_price_unit') or 'auto')
                 for k, v in sorted(_up_slots.items())) if _up_slots else '')
             + '｜逐套复算：占比越界 %d 套、单位成本越界 %d 件' % (len(_s_bad), len(_u_bad)))
+    # ---------- 固定口径 67（2026-12-15）：结构配比模板软参考复核 ----------
+    # 软参考：只逐套复算「实测代发价占比 vs 模板目标占比」并记录贴合度，偏差不判 FAIL
+    # （用户拍板：比例仅供构思）。真值＝源池 recs 的【代发价】逐件复算，不看 gen 自报。
+    # 未启用模板 → 不出这一行（历史任务零回归）。
+    _pt = meta.get('proportion_template') or {}
+    if _pt.get('active'):
+        try:
+            _pshares = sorted((float(x) for x in (_pt.get('shares') or [])), reverse=True)
+        except (TypeError, ValueError):
+            _pshares = []
+        _pv_tot = sum(_pshares)
+        _p_bits, _p_nomatch, _p_low = [], 0, []
+        for _cb in combos.get('sets') or []:
+            _its = _cb.get('items') or []
+            _vals = [num((recs.get(it.get('pid')) or {}).get('代发价')) for it in _its]
+            if (len(_its) != len(_pshares) or not _pshares or _pv_tot <= 0 or
+                    any(v is None for v in _vals) or sum(_vals) <= 0):
+                _p_nomatch += 1
+                _p_bits.append('%s %d件（模板%d件，不参与）'
+                               % (_cb.get('no'), len(_its), len(_pshares)))
+                continue
+            _tot = sum(_vals)
+            _act = sorted((v / _tot for v in _vals), reverse=True)
+            _tgt = [x / _pv_tot for x in _pshares]
+            _fit = max(0.0, min(1.0, 1.0 - 0.5 * sum(abs(a - b)
+                                                   for a, b in zip(_act, _tgt))))
+            _p_bits.append('%s 贴合度%.2f（实测 %s）'
+                           % (_cb.get('no'), _fit,
+                              '/'.join('%.0f%%' % (a * 100) for a in _act)))
+            if _fit < 0.60:
+                _p_low.append('%s 贴合度%.2f' % (_cb.get('no'), _fit))
+        checks['结构配比'] = (
+            '软参考模板「%s」目标 %s（口径=每件%s ÷ 本套Σ%s，%s；偏差不判 FAIL）'
+            '｜逐套复算：%s｜件数不符不参与 %d 套%s'
+            % (_pt.get('label') or _pt.get('id') or '-',
+               '/'.join('%.0f%%' % (x * 100) for x in _pshares),
+               _pt.get('basis') or '代发价', _pt.get('basis') or '代发价',
+               '并重=各件平权、不指定主品' if _pt.get('equal') else '仅排序参考、不指定主品',
+               '；'.join(_p_bits) or '本版未出套', _p_nomatch,
+               ('｜贴合度<0.60 提示：' + '、'.join(_p_low)) if _p_low else ''))
     checks['去重口径'] = (
                        (f'套内品牌不重复（归一化）' if o.get('brand_unique_in_set', True)
                         else '套内品牌允许重复（本次为双标签优先放宽）')
@@ -1115,6 +1175,13 @@ def main():
     for b in (o.get('brand_allow') or []):
         allow |= brand_parts(b)
     ratio_bad, brand_bad, mark_bad, gift_bad, n_item, n_mark = [], [], [], [], 0, 0
+    # 2026-12-16 新默认：标品上限与用户点名禁售，QC 独立复算（不被 gen 自报值带过）
+    std_cap_bad, std_cap_sets, sellout_bad = [], 0, []
+    _std_cap_ratio = num(o.get('standard_cap_ratio'))
+    _excl_note_qc = tuple(
+        str(x) for x in (sellout_exclude().get('note_contains') or []) if str(x).strip()) or ('售完即止',)
+    _excl_name_qc = tuple(
+        str(x) for x in (sellout_exclude().get('name_contains') or []) if str(x).strip()) or ('每日缤纷枣795g',)
     # 降级放宽 L3 生效口径（2026-12-11）：gen 把 L3 触发块的枚举层硬校验参数
     # （fb_pack：min_gift + gift_slots，gift_slots 为配置槽位序、slot_names 为对应
     # 槽位名）写进 combos.meta.fallback_relax.gift_pack。QC 从同一份生效配置推导
@@ -1175,9 +1242,16 @@ def main():
         # 礼品装检查从「每件必须礼盒」切换为套级复算（min_gift + 指定礼盒槽）。
         _fb_gift = fb_gift_pack.get(str(cb.get('scenario') or '')) or None
         _fb_gift_ctx = ({'n': 0, 'bad': []} if _fb_gift else None)
+        _std_n = 0  # 本套标品件数（_mark_level==3，新默认四档）
         for it in cb['items']:
             n_item += 1
             k, m = _f(it.get('k')), _f(it.get('m'))
+            # 2026-12-16 用户点名禁售（代码层硬排除）：逐件回源备注/品名独立复核，
+            # 不看 gen 自报。命中即判失败（与 gen.build_candidates 同口径）。
+            _rr0 = recs.get(it['pid']) or {}
+            if (any(w in str(_rr0.get('备注') or '') for w in _excl_note_qc)
+                    or any(w in str(_rr0.get('品名') or '') for w in _excl_name_qc)):
+                sellout_bad.append('%s %s（用户点名禁售）' % (cb['no'], str(it.get('name'))[:16]))
             # gen_combo 的单件倍率硬门槛按「市场价÷代发价」过滤（见 gen 的 r['倍率']，
             # 与 price.field 无关）；QC 必须同口径复算，否则集采价口径下会把合格款误判越界。
             rr = recs.get(it['pid']) or {}
@@ -1265,6 +1339,8 @@ def main():
                         later_sets += 1
                 level_counts[exp] = level_counts.get(exp, 0) + 1
                 n_mark += 1 if exp == 0 else 0
+                if exp == 3:
+                    _std_n += 1
                 if it.get('mark') is not None and int(it['mark']) != exp:
                     mark_bad.append('%s %s（应 %d 层，标 %s）'
                                     % (cb['no'], str(it.get('name'))[:14], exp, it['mark']))
@@ -1277,6 +1353,14 @@ def main():
                 gift_pack_bad.append('%s 礼盒装件数 %d < 降级口径每套 %d 件'
                                      % (cb['no'], _fb_gift_ctx['n'], _need))
             gift_pack_bad.extend(_fb_gift_ctx['bad'])
+        # 标品上限（2026-12-16 新默认）：本套标品件数 ≤ floor(本套件数×ratio)，
+        # 与 gen DFS/CP-SAT 同口径独立复算，超限判失败（不是 warning）。
+        if _std_cap_ratio is not None and _std_cap_ratio > 0:
+            _cap = int(len(cb['items']) * float(_std_cap_ratio))
+            if _std_n > _cap:
+                std_cap_sets += 1
+                std_cap_bad.append('%s 标品 %d 件 > 上限 %d（%d 件×%.2f，向下取整）'
+                                   % (cb['no'], _std_n, _cap, len(cb['items']), float(_std_cap_ratio)))
     if pack_bad:
         rule_fail += 1
         fails.append('装型 pack_type 不符 %d 件（槽位声明与实物不一致）：%s'
@@ -1359,6 +1443,14 @@ def main():
         rule_fail += 1
         fails.append('选品优先层与价册不一致（应 %d 件）：%s'
                      % (len(mark_bad), '；'.join(mark_bad[:5])))
+    if std_cap_bad:
+        rule_fail += 1
+        fails.append('标品占比超上限（2026-12-16 新默认，%d 套）：%s'
+                     % (len(std_cap_bad), '；'.join(std_cap_bad[:5])))
+    if sellout_bad:
+        rule_fail += 1
+        fails.append('用户点名禁售产品仍入选（代码层硬排除失效，%d 件）：%s'
+                     % (len(sellout_bad), '；'.join(sellout_bad[:5])))
     if brand_bad and br_slots:
         brand_txt = ('白名单外 %d 件（%s 在价册里只有白牌，已按槽位放宽）'
                      % (len(brand_bad), '、'.join(br_slots)))
@@ -1377,6 +1469,14 @@ def main():
         mst_txt = ('档位Σ市场价≥档位×%s【硬门槛】：未派生（均为无限预算/本次关闭）'
                    % mst_ratio)
     checks['档位市场价门槛'] = mst_txt
+    if fill_on:
+        fr = fill_meta.get('ratio')
+        checks['预算贴满'] = (
+            'Σ集采≥档位价×%s【硬门槛】：%d 档派生、逐套复算 %d/%d 套达标%s'
+            % (fr, len(fill_scenes), fill_sets_ok, fill_sets_ok + fill_sets_bad,
+               '' if not fill_sets_bad else f'、{fill_sets_bad} 套未贴满'))
+    else:
+        checks['预算贴满'] = '本次未启用（rules.other.budget_fill_min_ratio 未配置，默认关）'
     checks['选品口径'] = (
         (('单件倍率门槛已停用（目录筛选口径，仅计算展示，逐件复算 %d 件）' % n_item)
          if not _ratio_on else
@@ -1389,11 +1489,18 @@ def main():
     n_known = level_counts.get(1, 0)
     if marks:
         if four_tier:
+            if o.get('mark_order_legacy'):
+                _tier_txt = ('【独家】+【入仓】%d 件 → 仅【独家】%d 件 → 知名品牌 %d 件 → 其他 %d 件'
+                             % (level_counts.get(0, 0), level_counts.get(1, 0),
+                                level_counts.get(2, 0), level_counts.get(3, 0)))
+            else:
+                # 2026-12-16 新默认：入仓单优先于独家单，第3档=标品（受上限约束）
+                _tier_txt = ('【独家】+【入仓】%d 件 → 仅【入仓】%d 件 → 仅【独家】%d 件 → 标品 %d 件'
+                             % (level_counts.get(0, 0), level_counts.get(1, 0),
+                                level_counts.get(2, 0), level_counts.get(3, 0)))
             checks['四档选品优先'] = (
-                '【独家】+【入仓】%d 件 → 仅【独家】%d 件 → 知名品牌 %d 件 → 其他合适搭配 %d 件'
-                '（共 %d 件）｜槽位逐档收敛 0/1/2/3 档 %d/%d/%d/%d 个、回退 %d 个'
-                % (level_counts.get(0, 0), level_counts.get(1, 0), level_counts.get(2, 0),
-                   level_counts.get(3, 0), n_item, ms.get('narrowed_l0', 0),
+                '%s（共 %d 件）｜槽位逐档收敛 0/1/2/3 档 %d/%d/%d/%d 个、回退 %d 个'
+                % (_tier_txt, n_item, ms.get('narrowed_l0', 0),
                    ms.get('narrowed_l1', 0), ms.get('narrowed_l2', 0),
                    ms.get('narrowed_l3', 0), ms.get('fallback', 0)))
         elif three_tier:
@@ -1424,6 +1531,18 @@ def main():
                 % (dt['S'], dt['A'], dt['B'], dt['未评级']))
     else:
         checks['定制/入仓优先'] = '未启用（selection.json marks.prefer 为空）'
+
+    # 2026-12-16 新默认：标品上限 + 用户点名禁售（独立复核、独立披露）
+    if _std_cap_ratio is not None and _std_cap_ratio > 0:
+        checks['标品占比上限'] = (
+            '每套标品（非独家非入仓）≤ floor(件数×%.2f)：逐套复算 %d 套，超限 %d 套'
+            '（本版标品共 %d 件）' % (float(_std_cap_ratio), len(combos.get('sets') or []),
+                                     std_cap_sets, level_counts.get(3, 0)))
+    else:
+        checks['标品占比上限'] = '本次已关闭（standard_cap_ratio=0/null）'
+    checks['用户点名禁售'] = (
+        '代码层全局硬排除（备注含「%s」/ 品名含「%s」）：逐件回源 %d 件，命中 %d 件'
+        % ('/'.join(_excl_note_qc), '/'.join(_excl_name_qc), n_item, len(sellout_bad)))
 
     # 同档位定制优先（用户 2026-11-25，最高优先级）：逐档位复算【定制】【入仓】件数占比，
     # 并核对「品名唯一」没有靠放宽复用撑套数（gen 的 reuse.shortfall 也要如实报）。
@@ -1781,7 +1900,7 @@ def main():
         _ladder_auth = [x.strip().upper() for x in str(
             _ladder_raw
             or (rules.get('other') or {}).get('fallback_ladder')
-            or 'L1,L2,L3,L4,L5,L7').split(',')
+            or 'L1,L2,L4,L5,L7').split(',')
             if x.strip()]
     _fb_rlo = num((rules.get('price') or {}).get('item_ratio_min'))
     _fb_rhi = num((rules.get('price') or {}).get('item_ratio_max'))
@@ -1950,6 +2069,7 @@ def main():
         f'⑳ 降级放宽：{checks.get("降级放宽", "")}',
         *([f'㉒ 粮油占比与单位成本：{checks["粮油占比与单位成本"]}']
           if checks.get('粮油占比与单位成本') else []),
+        *([f'㉓ 结构配比：{checks["结构配比"]}'] if checks.get('结构配比') else []),
     ]
     report = {'pass': ok, 'failures': fails, 'warnings': warns,
               'checks': checks, 'summary_lines': summary,

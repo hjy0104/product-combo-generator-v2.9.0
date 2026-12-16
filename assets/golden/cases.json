@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "created": "2026-12-16",
+  "note": "冻结回归样本。输入与期望产物全部放在 assets/golden 内；脚本改动前后用 golden_guard.py 重放比对。expected 只在显式 --update-baseline 时更新，并留 .bak。",
+  "cases": [
+    {
+      "id": "off_zero_regression",
+      "kind": "replay",
+      "desc": "口径67（结构配比模板）关闭：当前脚本对冻结输入重放，必须逐字节等于冻结输出。任何脚本改动导致的输出漂移都会 FAIL。",
+      "rules": "rules.json",
+      "pool": "products.jsonl",
+      "catalog": "pool_catalog.json",
+      "today": "2026-12-16",
+      "expected": "expected_off.json",
+      "extra_args": []
+    },
+    {
+      "id": "prop67_off_identical",
+      "kind": "static_pair",
+      "desc": "历史 prop67 实验的零回归不变量：口径67 关闭后的 new_off.json 与改动前 base_before.json 必须逐字节一致。输入池已不可得，故只做静态对拍。",
+      "left": "prop67/base_before.json",
+      "right": "prop67/new_off.json"
+    }
+  ]
+}

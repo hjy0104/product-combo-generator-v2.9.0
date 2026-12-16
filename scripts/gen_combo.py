@@ -337,6 +337,20 @@ def selection_cfg():
     return _SEL_CFG_CACHE['cfg']
 
 
+def sellout_exclude():
+    """2026-12-16 用户点名禁售的全局硬排除词（代码层默认常量，rules 覆盖不了）。
+
+    selection.json 的 blacklist.extra_exclude 只增不减（默认常量兜底 + 配置补充），
+    不读 rules.json。与口径14「库存售罄后下架」是两套独立排除：口径14用完整短语，
+    这里是用户新点名的「售完即止」备注 /「每日缤纷枣795g」品名。
+    """
+    cfg = selection_cfg()
+    return ((cfg.get('blacklist') or {}).get('extra_exclude') or {})
+
+
+SELLOUT_EXCLUDE = sellout_exclude()
+
+
 def item_ratio_enabled(price=None):
     """单件倍率硬门槛是否生效（2026-12-11 用户拍板可停用）。
 
@@ -380,6 +394,9 @@ CATEGORY_BRAND_MAP_FILE = Path(__file__).resolve().parent.parent / 'assets' / 'c
 # 2026-12-12 品类品牌索引（默认打开）：场景→品类→品牌→产品检索加速，品牌按
 # 独家/入仓/知名/其他四档在同档内软排序。与静态头部品牌表 category_brand_map 无关。
 BRAND_INDEX_FILE = Path(__file__).resolve().parent.parent / 'assets' / 'brand.index.json'
+# 2026-12-15 固定口径 67：结构配比模板（2~8 件：并重 / 主次 / 一主多配），
+# 按【代发价】占比软参考，只进 score_set 排序加分，不剪枝、不卡硬约束。
+PROPORTION_FILE = Path(__file__).resolve().parent.parent / 'assets' / 'proportion.templates.json'
 
 
 def _parse_md(s):
@@ -730,6 +747,185 @@ def annotate_brand_index(rows, rules):
     return out
 
 
+# ---------------- 固定口径 67：结构配比模板（2026-12-15 用户拍板） ----------------
+# 用户口径：两件并重可从 50/50、主次明确可从 65/35、一主两配可从 50/30/20，比例仅供构思。
+# 2~8 件的模板库在 assets/proportion.templates.json，口径表 references/proportions.md。
+# 规则：按每件【代发价】÷ 本套 Σ代发价 的份额比对；软参考（只进 score_set 加分，不剪枝、
+# 不卡硬约束）；并重型各件平权、不指定主品；件数不符的套不参与（不加不减）。默认关闭，零回归。
+_CN_NUM = {'两': 2, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8}
+
+
+def proportion_fit(vals, shares):
+    """配比贴合度 = 1 - 0.5×Σ|实际份额(降序) - 目标份额(降序)|，取值 0~1。
+
+    1=完全贴合目标向量；0=完全偏离。vals 为各件【代发价】（由调用方按同一口径传入）。
+    件数与目标向量长度不符 / 有非数值 / 合计≤0 → 返回 None（不参与打分，不加不减）。
+    """
+    try:
+        nums = [float(v) for v in vals]
+    except (TypeError, ValueError):
+        return None
+    tgt = []
+    for s in (shares or []):
+        try:
+            tgt.append(float(s))
+        except (TypeError, ValueError):
+            return None
+    if not nums or len(nums) != len(tgt):
+        return None
+    tot, t_tot = sum(nums), sum(tgt)
+    if tot <= 0 or t_tot <= 0 or any(x < 0 for x in nums):
+        return None
+    act = sorted((v / tot for v in nums), reverse=True)
+    tgt = sorted((t / t_tot for t in tgt), reverse=True)
+    dev = sum(abs(a - b) for a, b in zip(act, tgt))
+    return max(0.0, min(1.0, 1.0 - 0.5 * dev))
+
+
+def _proportion_index(cfg):
+    """模板索引：id / 中文标签 / 别名（全小写去空格）→ 模板 dict。"""
+    idx = {}
+    for t in (cfg.get('templates') or []):
+        if not isinstance(t, dict):
+            continue
+        for key in [t.get('id'), t.get('label')] + list(t.get('aliases') or []):
+            k = str(key or '').strip().lower().replace(' ', '').replace('\u3000', '')
+            if k:
+                idx[k] = t
+    return idx
+
+
+def resolve_proportion_template(raw, cfg):
+    """把 rules.proportion_template 解析成模板 dict。
+
+    支持写法：模板 id（N4_equal）/ 中文标签或别名（四件并重、两件主次、一主两配）/
+    数字比例（65/35、50/30/20）/ dict（{"template": "...", "weight": 0.1} 或
+    {"shares": [40, 25, 20, 15]}）。解析不了返回 None（调用方 warn 并忽略）。
+    """
+    templates = [t for t in (cfg.get('templates') or []) if isinstance(t, dict)]
+    if isinstance(raw, dict):
+        tid = raw.get('template') or raw.get('id') or raw.get('label')
+        if tid is not None and str(tid).strip():
+            t = resolve_proportion_template(str(tid), cfg)
+            if t:
+                return dict(t)
+        shares = raw.get('shares')
+        if isinstance(shares, (list, tuple)) and shares:
+            try:
+                sh = [float(x) for x in shares]
+            except (TypeError, ValueError):
+                sh = []
+            tot = sum(sh)
+            if len(sh) >= 2 and tot > 0 and all(x > 0 for x in sh):
+                return {'id': 'custom', 'n': len(sh), 'kind': 'custom',
+                        'label': '自定义配比 %d 件' % len(sh),
+                        'shares': [x * 100.0 / tot for x in sh], 'aliases': []}
+        return None
+    if raw is None:
+        return None
+    norm = str(raw).strip().lower().replace(' ', '').replace('\u3000', '')
+    if not norm:
+        return None
+    for suf in ('组合', '方案'):
+        if norm.endswith(suf):
+            norm = norm[:-len(suf)]
+    idx = _proportion_index(cfg)
+    if norm in idx:
+        return dict(idx[norm])
+    # 「N 件 + 型」写法：四件并重 / 3件主次 / 五件一主多配 ...
+    n, rest = None, norm
+    m = re.match(r'^([2-8])', norm)
+    if m:
+        n, rest = int(m.group(1)), norm[1:]
+    elif norm[0] in _CN_NUM:
+        n, rest = _CN_NUM[norm[0]], norm[1:]
+    rest = rest[1:] if rest[:1] == '件' else rest
+    if n:
+        tid = None
+        if any(w in rest for w in ('并重', '平权', '等权', '均衡', '平分')):
+            tid = 'N%d_equal' % n
+        elif any(w in rest for w in ('主次', '主副', '两级')):
+            tid = 'N%d_main_sub' % n
+        elif any(w in rest for w in ('一主', '金字塔', '递减', '多配', '主配')):
+            tid = 'N2_main_sub' if n == 2 else 'N%d_pyramid' % n
+        if tid and tid in idx:
+            return dict(idx[tid])
+    # 纯数字比例：65/35、50/30/20、60-25-15
+    if re.match(r'^[\d./:：\-]+$', norm):
+        parts = [x for x in re.split(r'[/:：\-]+', norm) if x]
+        try:
+            vals = [float(x) for x in parts]
+        except ValueError:
+            vals = []
+        tot = sum(vals)
+        if len(vals) >= 2 and tot > 0 and all(v > 0 for v in vals):
+            pct = sorted((v * 100.0 / tot for v in vals), reverse=True)
+            for t in templates:
+                try:
+                    ts = [float(x) for x in (t.get('shares') or [])]
+                except (TypeError, ValueError):
+                    continue
+                t_tot = sum(ts)
+                if not ts or t_tot <= 0 or len(ts) != len(pct):
+                    continue
+                ts = sorted((x * 100.0 / t_tot for x in ts), reverse=True)
+                if all(abs(a - b) <= 0.6 for a, b in zip(ts, pct)):
+                    return dict(t)
+            return {'id': 'custom', 'n': len(vals), 'kind': 'custom',
+                    'label': '自定义配比 %s' % '/'.join('%g' % v for v in vals),
+                    'shares': [v * 100.0 / tot for v in vals], 'aliases': []}
+    return None
+
+
+def load_proportion_template(rules):
+    """装载结构配比模板（固定口径 67，2026-12-15 用户拍板）。
+
+    rules.proportion_template 未写/空 → active=False（默认关闭，历史任务逐字节零回归）。
+    可写："N4_equal" / "四件并重" / "两件主次" / "一主两配" / "50/30/20"，
+    或 dict {"template": "四件并重", "weight": 0.10} / {"shares": [40,25,20,15]}。
+    软参考：只进 score_set 加分（贴合度 × weight，默认 0.10、上限 0.50），不剪枝、
+    不卡硬约束、不动 is_main；并重型各件平权（不指定主品）。
+    """
+    try:
+        cfg = json.loads(PROPORTION_FILE.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        cfg = {}
+    if not isinstance(cfg, dict):
+        cfg = {}
+    own = rules.get('proportion_template')
+    if own in (None, '', False) or (isinstance(own, dict) and not own):
+        s = {'active': False, 'reason': '未配置 proportion_template'}
+        rules['proportion_template'] = s
+        return s
+    t = resolve_proportion_template(own, cfg)
+    if not t:
+        print('  [warn] proportion_template=%r 无法解析（可选：四件并重/两件主次/'
+              '一主两配/50-30-20 等，模板见 assets/proportion.templates.json），本次忽略'
+              % (own,))
+        s = {'active': False, 'reason': '无法解析: %r' % (own,)}
+        rules['proportion_template'] = s
+        return s
+    raw_shares = [float(x) for x in (t.get('shares') or [])]
+    tot = sum(raw_shares) or 1.0
+    shares = [round(x / tot, 4) for x in raw_shares]
+    w = num(own.get('weight')) if isinstance(own, dict) else None
+    if w is None:
+        w = num(cfg.get('default_weight'))
+    w = 0.10 if w is None else max(0.0, min(0.50, float(w)))
+    kind = str(t.get('kind') or '')
+    s = {'active': True, 'id': t.get('id'), 'label': t.get('label') or t.get('id'),
+         'n': len(shares), 'kind': kind, 'equal': kind == 'equal',
+         'shares': shares, 'basis': str(cfg.get('basis') or '代发价'),
+         'weight': w, 'source': str(own)[:80]}
+    rules['proportion_template'] = s
+    print('  结构配比模板（固定口径67）：%s（目标占比 %s；口径=每件%s ÷ 本套Σ%s；'
+          '软参考权重 %.2f；%s）'
+          % (s['label'], '/'.join('%.0f%%' % (x * 100) for x in s['shares']),
+             s['basis'], s['basis'], s['weight'],
+             '并重=各件平权、不指定主品' if s['equal'] else '仅排序参考、不指定主品'))
+    return s
+
+
 def _price_band(v, edges):
     """单品代发价落在第几带：(,e0](e0,e1]...(e_last,∞) → 0..len(edges)。"""
     try:
@@ -867,6 +1063,18 @@ def load_selection(rules):
     bl = cfg.get('blacklist') or {}
     if not o.get('blacklist_names'):
         o['blacklist_names'] = list(bl.get('names') or [])
+
+    # 2026-12-16 新默认四档顺序（独家+入仓 → 仅入仓 → 仅独家 → 标品）+ 标品上限，
+    # 配置在 selection.json 的 mark_order 块。rules.other 同名键显式写值时优先（走
+    # _given_other 判定），否则按配置注入。mark_order_legacy=true 本次回退旧四档。
+    mo = cfg.get('mark_order') or {}
+    given_sel = set(rules.get('_given_other') or [])
+    if 'mark_order_legacy' not in given_sel and o.get('mark_order_legacy') is None:
+        o['mark_order_legacy'] = bool(mo.get('v2_default')) is False
+    if 'standard_cap_ratio' not in given_sel and o.get('standard_cap_ratio') is None:
+        _cap = mo.get('standard_cap_ratio')
+        if _cap is not None:
+            o['standard_cap_ratio'] = float(_cap)
 
     marks = cfg.get('marks') or {}
     if not o.get('mark_prefer'):
@@ -1202,13 +1410,17 @@ def known_brand(r, rules):
 
 
 def mark_level(r, rules):
-    """选品优先层（用户 2026-12-05 定，四档）：
+    """选品优先层。2026-12-16 起新默认四档（用户拍板设为默认）：
 
-    0 = 备注同时含【独家】和【入仓】；
-    1 = 仅含【独家】；
-    2 = 知名品牌；
-    3 = 其他合适搭配。
-    旧配置的 marked 层仍按 mark_require_all/任一命中兼容，没配 tiers 时退回两层。
+    0 = 备注同时含【独家】和【入仓】（双标签）；
+    1 = 仅含【入仓】；        ← 入仓优先于独家（2026-12-16 新默认）
+    2 = 仅含【独家】；
+    3 = 标品（既非独家也非入仓，不看品牌知名度）。
+    标品件数受 standard_cap_ratio 上限约束（gen DFS/CP-SAT + QC 三端硬约束）。
+
+    rules.other.mark_order_legacy=true 时回退旧四档（2026-12-05）：
+    0=双标签 → 1=仅独家 → 2=知名品牌 → 3=其他。此函数被 gen_combo 与
+    qc_combo 共同 import，改这里即三端同源，QC 逐件复算与选品同口径。
     """
     o = rules['other']
     marks = o.get('mark_prefer') or []
@@ -1217,14 +1429,22 @@ def mark_level(r, rules):
         return 1
     field = o.get('mark_field') or '备注'
     s = str(r.get(field) or '')
+    exclusive, warehouse = '独家' in s, '入仓' in s
     four = any(t.get('key') == 'exclusive_warehouse' for t in tiers)
     if four:
-        exclusive, warehouse = '独家' in s, '入仓' in s
         if exclusive and warehouse:
             return 0
-        if exclusive:
+        if o.get('mark_order_legacy'):
+            # 旧四档（2026-12-05）：仅独家 → 知名品牌 → 其他
+            if exclusive:
+                return 1
+            return 2 if known_brand(r, rules) else 3
+        # 新默认（2026-12-16）：仅入仓 → 仅独家 → 标品（入仓优先）
+        if warehouse:
             return 1
-        return 2 if known_brand(r, rules) else 3
+        if exclusive:
+            return 2
+        return 3
     hit = (all(m in s for m in marks) if o.get('mark_require_all')
            else any(m in s for m in marks))
     if hit:
@@ -1587,7 +1807,7 @@ def load_rules(path, today=None, seasonal_mode=None):
                  # 实出不足配额（含 0 套）时按 L1~L5 逐级放宽并重新枚举，补齐即停；
                  # L6（跨套复用）默认不在阶梯里，rules/CLI 显式列出才执行。
                  # 三条最高优先级与单件倍率/白名单/售罄过滤任何一级都不碰。
-                 ('fallback_relax', True), ('fallback_ladder', 'L1,L2,L3,L4,L5,L7'),
+                 ('fallback_relax', True), ('fallback_ladder', 'L1,L2,L4,L5,L7'),
                  ('fallback_tolerance', 0.06),
                  # 2026-12-05：四档优先级不变，第0档双标签内部先按品牌知名度 S>A>B，
                  # 同级内再比倍率/价格/搭配条件。selection.json 可全局覆盖，rules 可本次覆盖。
@@ -1653,8 +1873,43 @@ def load_rules(path, today=None, seasonal_mode=None):
     load_category_brand_map(rules)
     # 2026-12-12 品类品牌索引：默认打开，场景→品类→品牌→产品检索加速
     load_brand_index(rules)
+    # 2026-12-15 固定口径 67：结构配比模板（默认关闭，写了 proportion_template 才生效）
+    load_proportion_template(rules)
     load_scene_cluster(rules)
+    # 2026-12-16 固定口径 72：预算贴满（默认关，zero-regression）
+    # 用户可写 rules.other.budget_fill_min_ratio（如 0.95 = Σ集采≥档位价95%）。
+    # 只加严不放松：派生 sum_min = max(手填 sum_min, round(sum_max × ratio, 2))，
+    # 且受 sum_max 封顶。软开关 budget_util_weight 排位在 cset_order 末位、翻不了盘，
+    # 故贴满必须用这个硬下限实现。未配置时完全不动，历史 golden 逐字节不变。
+    load_budget_fill_min(rules)
     return rules
+
+
+def load_budget_fill_min(rules):
+    """固定口径 72：把预算贴满比例派生为 price.sum_min 硬下限（默认关闭）。
+
+    设计要点（2026-12-16 用户质疑「方案没贴着 260 做」后固化）：
+    - 只加严：手填 sum_min 已经更高时保留手填值；ratio 不会把预算抬过 sum_max。
+    - 多场景按各自场景 price.sum_max 派生（场景块在 block_rules 里合并），
+      这里先派生全局；场景显式 sum_min 仍在 block_rules 里取 max，互不冲突。
+    - 留痕在 price._budget_fill_min，QC 与说明页按同一字段复算披露。
+    """
+    o = rules.setdefault('other', {})
+    ratio = num(o.get('budget_fill_min_ratio'))
+    if ratio is None or float(ratio) <= 0:
+        return
+    ratio = float(ratio)
+    p = rules.setdefault('price', {})
+    smax = num(p.get('sum_max'))
+    if smax is None or smax >= 1e8:
+        return
+    floor = round(float(smax) * ratio, 2)
+    hand = num(p.get('sum_min')) or 0.0
+    new_min = max(hand, min(floor, float(smax)))
+    p['sum_min'] = new_min
+    p['_budget_fill_min'] = {'enabled': True, 'ratio': ratio,
+                             'tier_price': float(smax), 'floor': floor,
+                             'hand_min': hand, 'effective': new_min}
 
 
 def load_scene_cluster(rules):
@@ -1734,6 +1989,13 @@ def build_candidates(rows, rules, brand_filter=True):
     # 用户 2026-11-27：备注写了「库存售罄后下架 / 库存售完下架」的产品一律不用。
     # 全局硬排除，写在代码里，rules.json / 场景块 / 偏好模式都覆盖不了，也不受 brand_filter 影响。
     soldout_words = ("库存售罄后下架", "库存售完下架", "售罄后下架", "售完下架")
+    # 2026-12-16 用户点名禁售（代码层硬排除，rules 覆盖不了）：
+    # 备注含「售完即止」、品名含「每日缤纷枣795g」一律不用。这里写死默认常量兜底，
+    # selection.json 的 blacklist.extra_exclude 可再补充同类词（只增不减），不读 rules。
+    _excl_note = ("售完即止",) + tuple(
+        str(x) for x in ((SELLOUT_EXCLUDE.get('note_contains') or [])) if str(x).strip())
+    _excl_name = ("每日缤纷枣795g",) + tuple(
+        str(x) for x in ((SELLOUT_EXCLUDE.get('name_contains') or [])) if str(x).strip())
     # 用户 2026-12-06：点名不喜欢的单品全局硬排除（品名归一化精确匹配，配置在 selection.json）
     black_names = {norm_key(x) for x in (o.get('blacklist_names') or []) if str(x).strip()}
     # 用户 2026-12-05：默认只要礼盒/礼袋/提篮/礼包/福袋（2026-12-09 追加单字「礼」），纯散装/罐装/袋装剔除。
@@ -1750,11 +2012,17 @@ def build_candidates(rows, rules, brand_filter=True):
     # 368g 市场38.9/代发42.0）全局硬排除，写在代码里，rules.json / 场景块 / 白名单 /
     # 倍率门槛（即便停用）都覆盖不了，与售罄下架同层。用行内真实价格判定，不依赖目录标记。
     n_inverted = 0
-    n_lo = n_hi = n_brand = n_soldout = n_gift = n_black = n_visual = 0
+    n_lo = n_hi = n_brand = n_soldout = n_gift = n_black = n_visual = n_excl = 0
     base = []
     for r in rows:
         if any(w in str(r.get("备注") or "") for w in soldout_words):
             n_soldout += 1
+            continue
+        # 2026-12-16 用户点名禁售（代码层硬排除）：备注含「售完即止」或品名含
+        # 「每日缤纷枣795g」一律剔除，rules 覆盖不了，与售罄下架同层。
+        if (any(w in str(r.get('备注') or '') for w in _excl_note)
+                or any(w in str(r.get('品名') or '') for w in _excl_name)):
+            n_excl += 1
             continue
         _mk, _df = num(r.get('市场价')), num(r.get('代发价'))
         if _mk is not None and _df is not None and _df > _mk + 1e-9:
@@ -1808,6 +2076,9 @@ def build_candidates(rows, rules, brand_filter=True):
                   % (len(allow), '/'.join(o.get('brand_allow_anchor') or []) or '无', n_brand))
     if n_soldout:
         print('  库存售罄/售完下架产品（全局硬排除）：剔除 %d 件' % n_soldout)
+    if n_excl:
+        print('  用户点名禁售产品（全局硬排除：备注含售完即止 / 品名含每日缤纷枣795g）：'
+              '剔除 %d 件' % n_excl)
     if n_inverted:
         print('  价格倒挂产品（代发价>市场价，全局硬排除，固定口径57）：剔除 %d 件' % n_inverted)
     if n_black:
@@ -2272,6 +2543,16 @@ def score_set(items, rules, hot=None, hot_bonus=HOT_PAIR_BONUS, hot_cap=HOT_PAIR
             if rep and (brand_parts(x.get('品牌')) & rep):
                 n_hit += 1
         base += w_cb * n_hit / len(items)
+    # 【结构配比软加分】固定口径 67（2026-12-15）：按每件【代发价】占本套 Σ代发价 的份额，与模板
+    # 向量（降序）算贴合度 1 - 0.5×Σ|实际-目标|，× weight 加分。软参考——只影响同合规方案的
+    # 排序，不剪枝、不卡硬约束；并重型各件平权、不指定主品；件数不符的套不参与（不加不减）。
+    pt = rules.get('proportion_template') or {}
+    if pt.get('active') and num(pt.get('weight')):
+        _pvals = [num(x.get('代发价')) for x in items]
+        if all(v is not None for v in _pvals):
+            _pfit = proportion_fit(_pvals, pt.get('shares') or [])
+            if _pfit is not None:
+                base += max(0.0, float(pt.get('weight') or 0.0)) * _pfit
     return base, ratio, hits
 
 
@@ -2494,7 +2775,9 @@ def block_rules(rules, block):
             'tier_index': rules.get('tier_index') or {},
             'category_brand_map': rules.get('category_brand_map') or {},
             # 2026-12-12 品类品牌索引：score_set/take 读的是 sub，缺此键则 CLI 正式路径静默失效
-            'brand_index': rules.get('brand_index') or {}}
+            'brand_index': rules.get('brand_index') or {},
+            # 2026-12-15 固定口径 67：结构配比软参考（score_set 读 sub，缺此键同样静默失效）
+            'proportion_template': rules.get('proportion_template') or {}}
 
 
 # ---------------- 场景簇（一个方案 = 一个场景，用户 2026-11-24，优先级最高） ----------------
@@ -3155,7 +3438,8 @@ def enumerate_found(slot_list, rules, min_rest, max_rest, hot=None,
     min_items, max_items = int(o['min_items']), int(o['max_items'])
     stats = {'evaluated': 0, 'price_range': 0, 'ratio': 0, 'brand_dup': 0,
              'subcat_dup': 0, 'nature_dup': 0, 'scene_mix': 0, 'item_count': 0,
-             'market_sum_tier': 0, 'fb_pack': 0, 'staple_share': 0, 'passed': 0}
+             'market_sum_tier': 0, 'fb_pack': 0, 'staple_share': 0,
+             'standard_cap': 0, 'passed': 0}
     found = []
     gate_mode = (gate or {}).get('mode') or 'off'
     gate_allowed = set((gate or {}).get('allowed') or [])
@@ -3182,6 +3466,16 @@ def enumerate_found(slot_list, rules, min_rest, max_rest, hot=None,
             if not (p['sum_min'] <= tot <= p['sum_max']):
                 stats['price_range'] += 1
                 return
+            # 标品上限（2026-12-16 新默认，三端硬约束之一）：
+            # 每套中「标品」（_mark_level==3，既非独家也非入仓）件数 ≤ floor(本套件数×standard_cap_ratio)。
+            # 按本套实际件数算，不用全局 max_items(99)。设 0/null 关闭。QC 同口径独立复算。
+            _std_ratio = num(o.get('standard_cap_ratio'))
+            if _std_ratio is not None and _std_ratio > 0:
+                _std_cap = int(len(items) * float(_std_ratio))
+                _n_std = sum(1 for x in items if int(x.get('_mark_level', 1) or 0) == 3)
+                if _n_std > _std_cap:
+                    stats['standard_cap'] += 1
+                    return
             # 粮油结构约束（固定口径 66，2026-12-14）：两种口径都可配，缺省不判。
             #   金额口径 staple_share_min/max：粮油 Σ集采价 ÷ 本套 Σ集采价（品质感看这个）；
             #   件数口径 staple_count_min/max：粮油件数 ÷ 本套件数（「实惠粮油为主」看这个——
@@ -3384,6 +3678,19 @@ def enumerate_found_cpsat(slot_list, rules, min_rest, max_rest, hot=None,
                      for unit, v in zip(s['units'], xs))
     model.Add(expr_count >= min_items)
     model.Add(expr_count <= max_items)
+
+    # ---- 标品上限（2026-12-16 新默认，三端硬约束之二：CP-SAT 路径）----
+    # 每套标品（_mark_level==3）件数 ≤ floor(本套实际件数 × standard_cap_ratio)；
+    # 用槽位实际件数算，不用全局 max_items。与 DFS / QC 同口径，设 0/null 关闭。
+    _std_ratio = num(o.get('standard_cap_ratio'))
+    if _std_ratio is not None and _std_ratio > 0:
+        _n_items = sum(len(s['units'][0][1]) if s['units'] else 0 for s in slots)
+        _std_cap = int(_n_items * float(_std_ratio))
+        _std_expr = sum(sum(1 for x in unit[1]
+                            if int(x.get('_mark_level', 1) or 0) == 3) * v
+                        for s, xs in zip(slots, vars_by_slot)
+                        for unit, v in zip(s['units'], xs))
+        model.Add(_std_expr <= _std_cap)
 
     # ---- 价格门槛（sum_min ~ sum_max）----
     expr_price = sum(sum(kprice(x[field]) for x in unit[1]) * v
@@ -5225,6 +5532,17 @@ def gen(rules, rows):
                      'ratio': round(sm / sk, 3) if sk else 0, 'quote': quote,
                      'margin': round((quote - sk) / quote, 4) if quote else 0,
                      'score': cset['score']})
+        # 固定口径 67：结构配比实测（仅启用模板时写入，未启用逐字节零回归）
+        _ptc = rules.get('proportion_template') or {}
+        if _ptc.get('active'):
+            _pvals = [num(by_pid[it['pid']].get('代发价')) for it in items]
+            _pfit, _psh = None, None
+            if all(v is not None for v in _pvals) and sum(_pvals) > 0:
+                _ptot = sum(_pvals)
+                _psh = sorted([round(v / _ptot, 4) for v in _pvals], reverse=True)
+                _pfit = proportion_fit(_pvals, _ptc.get('shares') or [])
+            sets[-1]['prop_fit'] = round(_pfit, 4) if _pfit is not None else None
+            sets[-1]['prop_shares'] = _psh
 
     # 放宽补出的套打 fallback_levels 标记（如 ["L2","L4"]），QC ⑳ 与说明页逐套对应
     if fb_meta is not None:
@@ -5557,6 +5875,21 @@ def gen(rules, rows):
         # 降级放宽（2026-12-11）：关闭（fallback_relax=false）时整键不写，
         # combos.json 输出与改动前逐字节一致（回归红线）
         res['meta']['fallback_relax'] = fb_meta
+    # 固定口径 67：结构配比模板（仅在启用时写 meta，未启用整键不写 → 逐字节零回归）
+    _ptm = rules.get('proportion_template') or {}
+    if _ptm.get('active'):
+        res['meta']['proportion_template'] = {
+            'active': True, 'id': _ptm.get('id'), 'label': _ptm.get('label'),
+            'n': _ptm.get('n'), 'kind': _ptm.get('kind'), 'equal': bool(_ptm.get('equal')),
+            'shares': list(_ptm.get('shares') or []),
+            'basis': _ptm.get('basis') or '代发价', 'weight': _ptm.get('weight'),
+            'sets': [{'no': s['no'], 'scene': s.get('scenario') or '',
+                      'n': len(s.get('items') or []),
+                      'fit': s.get('prop_fit'), 'shares': s.get('prop_shares')}
+                     for s in sets],
+            'note': '软参考：只进 score_set 排序加分，不剪枝、不卡硬约束；并重=各件平权不指定主品；'
+                    '件数与模板不符的套不参与（fit=null）',
+        }
     return res
 
 
@@ -5566,8 +5899,10 @@ def main():
     ap.add_argument('--catalog', default='', help='主选品目录；默认使用技能内置目录')
     ap.add_argument('--no-catalog', action='store_true', help='本次显式回退全量产品池')
     ap.add_argument('--rules', required=True)
-    ap.add_argument('--engine', default='dfs', choices=['dfs', 'cpsat'],
-                    help='组合枚举引擎：dfs=现有剪枝枚举（默认）；cpsat=OR-Tools CP-SAT 穷举全部可行解')
+    ap.add_argument('--engine', default='', choices=['', 'dfs', 'cpsat'],
+                    help='组合枚举引擎：留空=按 rules.other.engine（缺省 dfs）；'
+                         'dfs=剪枝枚举；cpsat=OR-Tools CP-SAT。2026-12-16 修复：default 由 dfs '
+                         '改为空，避免 CLI 默认值覆盖 rules 里显式写的 engine=cpsat')
     ap.add_argument('--out', default='',
                     help='combos.json 输出路径；--estimate-only 时可省略')
     ap.add_argument('--estimate-only', action='store_true',

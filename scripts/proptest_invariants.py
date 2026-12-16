@@ -33,7 +33,9 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_WORK = SKILL_ROOT / "build"
 
 # 售罄排除：只用完整短语，不用「售完」这类子串——
-# 反例：好想你每日缤纷枣 备注「（限量销售 售完即止）」并不属于排除对象。
+# 说明：好想你每日缤纷枣 备注「（限量销售 售完即止）」不属于口径14售罄下架排除，
+# 但 2026-12-16 起用户已点名「售完即止」单独做代码层硬排除（见 gen_combo.sellout_exclude
+# 与 QC「用户点名禁售」项），两套排除独立：P05 只验口径14的4个完整短语。
 SOLD_OUT_PHRASES = ("库存售罄后下架", "库存售完下架", "售罄后下架", "售完下架")
 
 RATIO_MIN, RATIO_MAX = 1.2, 3.0

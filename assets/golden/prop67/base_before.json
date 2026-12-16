@@ -1,0 +1,2117 @@
+{
+ "meta": {
+  "name": "甜卿-巧克力点心礼盒组合方案（京顺代发210-235）",
+  "field": "京顺代发价",
+  "catalog": {
+   "enabled": true,
+   "version": "2026-12-08.1",
+   "classified_items": 833,
+   "online_document_modified": false
+  },
+  "sum_range": [
+   210,
+   235
+  ],
+  "ratio_min": 1.5,
+  "market_sum_tier": {
+   "enabled": true,
+   "ratio": 1.2,
+   "fixed_exempt": false,
+   "infinite_budget_max": 100000000.0
+  },
+  "slots": [
+   "海派主品",
+   "海派咸鲜",
+   "海派甜口",
+   "肉休食",
+   "坚果",
+   "糕点",
+   "饮料",
+   "肉休食",
+   "坚果",
+   "糕点",
+   "饮料",
+   "巧克力礼盒",
+   "点心礼盒"
+  ],
+  "quote_ratio": null,
+  "margin_min": 0.15,
+  "quote_mode": "cost_plus",
+  "scene_mode": "single",
+  "scenarios": [
+   {
+    "index": 1,
+    "name": "上海品牌套",
+    "scene": "海派伴手礼/本地特色",
+    "desc": "读酥世家打头，配上海咸鲜与海派甜口，一套全是上海老字号",
+    "fixed": true,
+    "fixed_id": "S01",
+    "clusters": [
+     "snack"
+    ],
+    "cluster_mode": "subset",
+    "cluster_source": "场景显式声明 clusters",
+    "slots": [
+     {
+      "name": "海派主品",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "海派咸鲜",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "海派甜口",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     }
+    ],
+    "staple_share": {
+     "enabled": false,
+     "min": null,
+     "max": null,
+     "count_min": null,
+     "count_max": null,
+     "natures": [
+      "大米",
+      "面粉挂面",
+      "杂粮玉米",
+      "杂粮/玉米",
+      "食用油",
+      "粮油礼盒"
+     ]
+    },
+    "price_range": [
+     416,
+     540
+    ],
+    "ratio_min": 1.5,
+    "market_sum_tier": {
+     "enabled": true,
+     "tier_price": 540.0,
+     "ratio": 1.2,
+     "floor": 648.0,
+     "hand_min": 0,
+     "effective": 648.0
+    },
+    "quote_fixed": null,
+    "reach": [
+     216.4,
+     608.4
+    ],
+    "max_sets": 1,
+    "sets": 1,
+    "found": 37,
+    "hot_pairs": [],
+    "season_mode": "score"
+   },
+   {
+    "index": 2,
+    "name": "肉类休食·科尔沁牛肉套",
+    "scene": "年货待客/走亲访友",
+    "desc": "科尔沁牛肉零食礼盒打头，配坚果、糕点、饮料，展示草原牛肉定制品牌",
+    "fixed": true,
+    "fixed_id": "B02",
+    "clusters": [
+     "snack"
+    ],
+    "cluster_mode": "subset",
+    "cluster_source": "场景显式声明 clusters",
+    "slots": [
+     {
+      "name": "肉休食",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "坚果",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "糕点",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "饮料",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     }
+    ],
+    "staple_share": {
+     "enabled": false,
+     "min": null,
+     "max": null,
+     "count_min": null,
+     "count_max": null,
+     "natures": [
+      "大米",
+      "面粉挂面",
+      "杂粮玉米",
+      "杂粮/玉米",
+      "食用油",
+      "粮油礼盒"
+     ]
+    },
+    "price_range": [
+     280,
+     300
+    ],
+    "ratio_min": 1.5,
+    "market_sum_tier": {
+     "enabled": true,
+     "tier_price": 300.0,
+     "ratio": 1.2,
+     "floor": 360.0,
+     "hand_min": 0,
+     "effective": 360.0
+    },
+    "quote_fixed": null,
+    "reach": [
+     168.4,
+     747.8
+    ],
+    "max_sets": 1,
+    "sets": 1,
+    "found": 35496,
+    "hot_pairs": [],
+    "season_mode": "score"
+   },
+   {
+    "index": 3,
+    "name": "肉类休食·袋鼠先生轻食肉肉套",
+    "scene": "年货待客/走亲访友",
+    "desc": "袋鼠先生轻食肉肉礼盒打头，配坚果、糕点、饮料，展示另一家定制肉休食品牌",
+    "fixed": true,
+    "fixed_id": "B03",
+    "clusters": [
+     "snack"
+    ],
+    "cluster_mode": "subset",
+    "cluster_source": "场景显式声明 clusters",
+    "slots": [
+     {
+      "name": "肉休食",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "坚果",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "糕点",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "饮料",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     }
+    ],
+    "staple_share": {
+     "enabled": false,
+     "min": null,
+     "max": null,
+     "count_min": null,
+     "count_max": null,
+     "natures": [
+      "大米",
+      "面粉挂面",
+      "杂粮玉米",
+      "杂粮/玉米",
+      "食用油",
+      "粮油礼盒"
+     ]
+    },
+    "price_range": [
+     280,
+     300
+    ],
+    "ratio_min": 1.5,
+    "market_sum_tier": {
+     "enabled": true,
+     "tier_price": 300.0,
+     "ratio": 1.2,
+     "floor": 360.0,
+     "hand_min": 0,
+     "effective": 360.0
+    },
+    "quote_fixed": null,
+    "reach": [
+     160.5,
+     683.8
+    ],
+    "max_sets": 1,
+    "sets": 1,
+    "found": 27373,
+    "hot_pairs": [],
+    "season_mode": "score"
+   },
+   {
+    "index": 4,
+    "name": "巧克力点心礼盒",
+    "scene": "送礼伴手礼",
+    "desc": "巧克力礼盒 + 精致点心礼盒两件套（歌帝梵/小红帽价册无货，巧克力用同知名度国际品牌瑞士莲独家定制款、点心用皇冠丹麦曲奇等全国知名精致点心替代）",
+    "fixed": false,
+    "fixed_id": "",
+    "clusters": [
+     "snack"
+    ],
+    "cluster_mode": "subset",
+    "cluster_source": "场景显式声明 clusters",
+    "slots": [
+     {
+      "name": "巧克力礼盒",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     },
+     {
+      "name": "点心礼盒",
+      "count": 1,
+      "count_max": 1,
+      "pack_type": null,
+      "unit_price_max": null,
+      "unit_price_min": null,
+      "unit_price_unit": "auto"
+     }
+    ],
+    "staple_share": {
+     "enabled": false,
+     "min": null,
+     "max": null,
+     "count_min": null,
+     "count_max": null,
+     "natures": [
+      "大米",
+      "面粉挂面",
+      "杂粮玉米",
+      "杂粮/玉米",
+      "食用油",
+      "粮油礼盒"
+     ]
+    },
+    "price_range": [
+     210,
+     249.1
+    ],
+    "ratio_min": 1.5,
+    "market_sum_tier": {
+     "enabled": true,
+     "tier_price": 235.0,
+     "ratio": 1.2,
+     "floor": 282.0,
+     "hand_min": 0,
+     "effective": 282.0,
+     "fb_kept_original": true
+    },
+    "quote_fixed": null,
+    "reach": [
+     94.5,
+     302.4
+    ],
+    "max_sets": 3,
+    "sets": 3,
+    "found": 36,
+    "hot_pairs": [],
+    "season_mode": "score"
+   }
+  ],
+  "name_unique_scope": "run",
+  "anchor_scene_sets": false,
+  "main_item_unique_only": false,
+  "main_item_auto_pick": false,
+  "role_tier": false,
+  "fixed_slot_role_inherit": false,
+  "role_item_order": false,
+  "slot_role_inherit_all": false,
+  "main_dynamic_pick": false,
+  "exclusive_pass_gift": false,
+  "main_quality_weights": {
+   "exclusive": 0.45,
+   "dual": 0.25,
+   "tier": 0.2,
+   "price": 0.1
+  },
+  "main_pid_exclusive": false,
+  "sub_item_max_sets": 0,
+  "main_unique_auto_opened": false,
+  "role_map": {},
+  "seasonal": {
+   "active": true,
+   "name": "春节限定选品优先规则（2027 春节）",
+   "window": {
+    "start": "11-15",
+    "end": "02-28",
+    "note": "每年 11 月 15 日至次年 2 月 28 日"
+   },
+   "today": "2026-12-15",
+   "mode": "score",
+   "groups": [],
+   "attach": "category_present",
+   "min_share": 0.5,
+   "fixed_sets": {
+    "enabled": false,
+    "reason": "任务不是春节/年货主题（未含 春节/新春/年货/年礼/过年/年味/拜年/年货节），不追加固定套",
+    "configured": 3,
+    "items": []
+   }
+  },
+  "date_prefer": {
+   "name": "档期品牌优先（12-01 ~ 次年 02-28）",
+   "version": "2026-12-08",
+   "enabled": true,
+   "window": {
+    "start": "12-01",
+    "end": "02-28",
+    "note": "每年 12 月 1 日至次年 2 月 28 日（跨年窗口，window_active 自动支持）"
+   },
+   "applies_to": [
+    "combo",
+    "single"
+   ],
+   "semantics": "bonus",
+   "weight": 0.12,
+   "brands": [
+    "周黑鸭",
+    "特诺娜",
+    "袋鼠先生"
+   ],
+   "prefer_products": [
+    {
+     "brand": "纽仕兰",
+     "label": "纽仕兰 新西兰进口3.6g蛋白纯牛奶250ml*10礼盒/箱(草饲甄选)"
+    }
+   ],
+   "mode": "bonus",
+   "today": "2026-12-15",
+   "active": true,
+   "reason": "档期 12-01 ~ 02-28"
+  },
+  "fixed_always": {
+   "enabled": true,
+   "reason": "常驻固定套（每次生成方案都出 1 套）",
+   "configured": 1,
+   "items": [
+    {
+     "id": "S01",
+     "name": "上海品牌套",
+     "status": "ok",
+     "kind": "",
+     "reason": "",
+     "sets": 1,
+     "group": "always",
+     "tier": "固定套",
+     "price_follow": {
+      "enabled": false,
+      "merge": true,
+      "tier": "固定套",
+      "json_price": [
+       416,
+       540
+      ],
+      "inherit_global": false,
+      "basis": "unresolved",
+      "reason": "档位标签无法解析出数值，回退独立「固定套」档"
+     },
+     "anchor_role": "海派主品",
+     "anchor_match": [
+      "品牌 = 读酥世家"
+     ],
+     "anchor_exclude": [],
+     "price_range": [
+      416,
+      540
+     ]
+    }
+   ]
+  },
+  "fixed_brand": {
+   "enabled": true,
+   "reason": "品牌锚点固定套（non_shanghai：任务主题非上海 → 常规任务）",
+   "theme": "non_shanghai",
+   "configured": 2,
+   "items": [
+    {
+     "id": "B02",
+     "name": "肉类休食·科尔沁牛肉套",
+     "status": "ok",
+     "kind": "",
+     "reason": "",
+     "sets": 1,
+     "group": "brand",
+     "tier": "固定套",
+     "price_follow": {
+      "enabled": false,
+      "merge": true,
+      "tier": "固定套",
+      "json_price": [
+       280,
+       300
+      ],
+      "inherit_global": false,
+      "basis": "unresolved",
+      "reason": "档位标签无法解析出数值，回退独立「固定套」档"
+     },
+     "anchor_role": "肉休食",
+     "anchor_match": [
+      "品牌 = 科尔沁"
+     ],
+     "anchor_exclude": [],
+     "price_range": [
+      280,
+      300
+     ]
+    },
+    {
+     "id": "B03",
+     "name": "肉类休食·袋鼠先生轻食肉肉套",
+     "status": "ok",
+     "kind": "",
+     "reason": "",
+     "sets": 1,
+     "group": "brand",
+     "tier": "固定套",
+     "price_follow": {
+      "enabled": false,
+      "merge": true,
+      "tier": "固定套",
+      "json_price": [
+       280,
+       300
+      ],
+      "inherit_global": false,
+      "basis": "unresolved",
+      "reason": "档位标签无法解析出数值，回退独立「固定套」档"
+     },
+     "anchor_role": "肉休食",
+     "anchor_match": [
+      "品牌 = 袋鼠先生"
+     ],
+     "anchor_exclude": [],
+     "price_range": [
+      280,
+      300
+     ]
+    }
+   ]
+  },
+  "fixed_price_follow": {
+   "enabled": true,
+   "mode": "legacy",
+   "tiers": [],
+   "merge_tier": true,
+   "sheet_map": {},
+   "assignment": [
+    {
+     "id": "S01",
+     "name": "上海品牌套",
+     "tier": "固定套",
+     "enabled": false,
+     "merge": true,
+     "basis": "unresolved",
+     "json_price": [
+      416,
+      540
+     ]
+    },
+    {
+     "id": "B02",
+     "name": "肉类休食·科尔沁牛肉套",
+     "tier": "固定套",
+     "enabled": false,
+     "merge": true,
+     "basis": "unresolved",
+     "json_price": [
+      280,
+      300
+     ]
+    },
+    {
+     "id": "B03",
+     "name": "肉类休食·袋鼠先生轻食肉肉套",
+     "tier": "固定套",
+     "enabled": false,
+     "merge": true,
+     "basis": "unresolved",
+     "json_price": [
+      280,
+      300
+     ]
+    }
+   ],
+   "reason": "rules 里没有「有 tier 且带预算」的场景档位：预算按 assets json 原配置价（不跟随档位）；并入工作表按 fixed_sets_merge_tier（条目 tier/sheet_map/档位标签数值距离）派生"
+  },
+  "slot_cond": {
+   "enabled": true,
+   "guard": "abort",
+   "total_clauses": 59,
+   "n_changed": 2,
+   "changes": [
+    {
+     "path": "/seasonal/groups[0]/scope/category_any[1]",
+     "before": "大类 含 乳粉",
+     "after": "大类 含 乳制品",
+     "kind": "alias",
+     "hits_before": 0,
+     "hits_after": 65
+    },
+    {
+     "path": "/seasonal/groups[2]/scope/category_any[1]",
+     "before": "大类 含 食用植物油脂",
+     "after": "大类 含 植物油",
+     "kind": "alias",
+     "hits_before": 0,
+     "hits_after": 85
+    }
+   ],
+   "n_dead": 0,
+   "dead": [
+    {
+     "path": "/seasonal/groups[0]/scope/category_any[2]",
+     "field": "大类",
+     "before": "大类 含 液体乳",
+     "after": "大类 含 液体乳",
+     "suggest": [
+      "肉及肉制品",
+      "焙、炒加工坚果及果仁",
+      "焙烤食品",
+      "熟肉制品",
+      "谷物加工制品"
+     ],
+     "scope_probe": true
+    },
+    {
+     "path": "/seasonal/groups[2]/scope/category_any[2]",
+     "field": "大类",
+     "before": "大类 含 粮油礼盒",
+     "after": "大类 含 粮油礼盒",
+     "suggest": [
+      "肉及肉制品",
+      "焙、炒加工坚果及果仁",
+      "焙烤食品",
+      "熟肉制品",
+      "谷物加工制品"
+     ],
+     "scope_probe": true
+    }
+   ],
+   "n_scope_probe_dead": 2,
+   "narrow": [
+    {
+     "path": "/seasonal/groups[3]/scope/category_any[0]",
+     "clause": "大类 含 熟肉制品",
+     "suggest": [
+      "肉及肉制品",
+      "牛肉制品",
+      "畜禽产品",
+      "其他熟肉制品",
+      "鱼糜（熟肉）制品"
+     ]
+    },
+    {
+     "path": "/seasonal/groups[3]/scope/category_any[1]",
+     "clause": "大类 含 肉及肉制品",
+     "suggest": [
+      "熟肉制品",
+      "牛肉制品",
+      "畜禽产品",
+      "腌腊肉制品",
+      "其他熟肉制品",
+      "鱼糜（熟肉）制品",
+      "熟肉制品/焙烤食品"
+     ]
+    },
+    {
+     "path": "/seasonal/groups[3]/scope/category_any[2]",
+     "clause": "大类 含 腌腊肉制品",
+     "suggest": [
+      "肉及肉制品",
+      "熟肉制品",
+      "畜禽产品"
+     ]
+    },
+    {
+     "path": "/seasonal/groups[3]/scope/category_any[3]",
+     "clause": "大类 含 牛肉制品",
+     "suggest": [
+      "肉及肉制品",
+      "熟肉制品",
+      "畜禽产品",
+      "其他熟肉制品"
+     ]
+    },
+    {
+     "path": "/fixed_always/sets[0]/slots[0]/any[1]",
+     "clause": "大类 含 熟肉制品",
+     "suggest": [
+      "肉及肉制品",
+      "牛肉制品",
+      "畜禽产品",
+      "其他熟肉制品",
+      "鱼糜（熟肉）制品"
+     ]
+    },
+    {
+     "path": "/fixed_always/sets[0]/slots[0]/any[2]",
+     "clause": "大类 含 肉及肉制品",
+     "suggest": [
+      "熟肉制品",
+      "牛肉制品",
+      "畜禽产品",
+      "腌腊肉制品",
+      "其他熟肉制品",
+      "鱼糜（熟肉）制品",
+      "熟肉制品/焙烤食品"
+     ]
+    }
+   ]
+  },
+  "selection": {
+   "item_ratio_min": null,
+   "item_ratio_max": null,
+   "brand_allow": [
+    "燕之坊",
+    "江中",
+    "天地粮人",
+    "鲁花",
+    "三关六码头",
+    "认养一头牛",
+    "福东海",
+    "锋味派",
+    "狮峰",
+    "谢裕大",
+    "姚生记",
+    "官栈",
+    "十月稻田",
+    "海天",
+    "国济堂",
+    "北纬47度",
+    "田知府",
+    "欧扎克",
+    "黄天鹅",
+    "佳果源",
+    "自然派",
+    "喜茶",
+    "德亚",
+    "瑞幸",
+    "沃隆",
+    "伯纳德",
+    "唐心",
+    "纽仕兰",
+    "神丹",
+    "雨润",
+    "奈雪的茶",
+    "圃也",
+    "圣迪乐",
+    "北大荒",
+    "元气森林",
+    "周黑鸭",
+    "百果园",
+    "国信水产",
+    "贝蒂斯",
+    "洽洽",
+    "袋鼠先生",
+    "椰子知道",
+    "左江",
+    "外星人",
+    "三只松鼠",
+    "品利",
+    "春光",
+    "卡慕",
+    "上海牌",
+    "光明满元气",
+    "百草味",
+    "法布朗",
+    "好想你",
+    "阿明",
+    "皇上皇",
+    "科尔沁",
+    "如水",
+    "蒙都",
+    "山林",
+    "张飞",
+    "王小卤",
+    "聚宝源",
+    "Tims",
+    "徐福记",
+    "煌上煌",
+    "紫光园",
+    "邵万生",
+    "唐人神",
+    "好望水",
+    "法丽兹",
+    "泸溪河",
+    "润心",
+    "旺旺",
+    "紫燕",
+    "老诚一锅",
+    "读酥世家",
+    "瑞士莲",
+    "皇冠",
+    "金龙鱼",
+    "满小饱",
+    "澳门永辉",
+    "真真老老",
+    "立丰",
+    "绿帝",
+    "丹夫",
+    "来伊份",
+    "大白兔",
+    "好丽友",
+    "亿滋",
+    "广州酒家",
+    "葵珍",
+    "华牧鲜",
+    "蔡府",
+    "捷氏",
+    "黑小知",
+    "宏香记",
+    "松鲜鲜",
+    "诸记",
+    "泰那兰",
+    "邻家饭香",
+    "庄永大",
+    "放怀楼",
+    "林源春",
+    "立家",
+    "贝师傅",
+    "旺家福",
+    "羌源情",
+    "福花",
+    "特诺娜",
+    "美荻斯",
+    "穗格氏",
+    "鲜记",
+    "天地粮人甄制",
+    "知味轩",
+    "小沪同学",
+    "清美",
+    "神探伍伍",
+    "春禾秋牧",
+    "肉管家",
+    "品尊轩"
+   ],
+   "brand_allow_anchor": [
+    "周黑鸭",
+    "特诺娜",
+    "科尔沁",
+    "纽仕兰",
+    "袋鼠先生",
+    "读酥世家"
+   ],
+   "shanghai": [
+    "上海牌",
+    "邵万生",
+    "立丰",
+    "阿明",
+    "大白兔",
+    "山林",
+    "来伊份",
+    "光明满元气",
+    "清美",
+    "紫燕",
+    "读酥世家",
+    "满小饱",
+    "小沪同学",
+    "纽仕兰",
+    "德亚",
+    "佳果源",
+    "神探伍伍",
+    "春禾秋牧",
+    "肉管家",
+    "品尊轩",
+    "旺旺",
+    "金龙鱼",
+    "好望水",
+    "品利",
+    "国济堂",
+    "亿滋"
+   ],
+   "mark_field": "备注",
+   "mark_prefer": [
+    "独家",
+    "入仓"
+   ],
+   "mark_tiers": [
+    {
+     "level": 0,
+     "key": "exclusive_warehouse",
+     "label": "【独家】+【入仓】双标签",
+     "rule": "备注同时含【独家】和【入仓】两个标签"
+    },
+    {
+     "level": 1,
+     "key": "exclusive_only",
+     "label": "仅【独家】",
+     "rule": "备注含【独家】，但不含【入仓】"
+    },
+    {
+     "level": 2,
+     "key": "known_brand",
+     "label": "知名品牌",
+     "rule": "品牌在 brand_allow 白名单内，或品牌评级为 S/A"
+    },
+    {
+     "level": 3,
+     "key": "other",
+     "label": "其他合适搭配",
+     "rule": "以上都不满足，且能通过本次场景、预算与槽位条件"
+    }
+   ],
+   "mark_tier_ok": [
+    "S",
+    "A"
+   ],
+   "mark_slots": {
+    "slots": 13,
+    "narrowed": 0,
+    "fallback": 10,
+    "brand_relaxed": [],
+    "marked": 107,
+    "mid": 345,
+    "narrowed_l0": 10,
+    "narrowed_l1": 0,
+    "narrowed_l2": 0,
+    "narrowed_l3": 0,
+    "three_tier": true,
+    "tier_count": 4,
+    "layers": [
+     {
+      "slot": "海派主品",
+      "pool": 6,
+      "marked": 0,
+      "known": 6,
+      "level_counts": {
+       "0": 0,
+       "1": 0,
+       "2": 6
+      },
+      "narrowed_level": null,
+      "layer": "未收敛",
+      "fallback": false
+     },
+     {
+      "slot": "海派咸鲜",
+      "pool": 19,
+      "marked": 2,
+      "known": 17,
+      "level_counts": {
+       "0": 2,
+       "1": 0,
+       "2": 17
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "海派甜口",
+      "pool": 2,
+      "marked": 0,
+      "known": 2,
+      "level_counts": {
+       "0": 0,
+       "1": 0,
+       "2": 2
+      },
+      "narrowed_level": null,
+      "layer": "未收敛",
+      "fallback": false
+     },
+     {
+      "slot": "肉休食",
+      "pool": 13,
+      "marked": 3,
+      "known": 10,
+      "level_counts": {
+       "0": 3,
+       "1": 0,
+       "2": 10
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "坚果",
+      "pool": 78,
+      "marked": 17,
+      "known": 61,
+      "level_counts": {
+       "0": 17,
+       "1": 0,
+       "2": 61
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "糕点",
+      "pool": 77,
+      "marked": 15,
+      "known": 62,
+      "level_counts": {
+       "0": 15,
+       "1": 4,
+       "2": 58
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "饮料",
+      "pool": 25,
+      "marked": 16,
+      "known": 9,
+      "level_counts": {
+       "0": 16,
+       "1": 0,
+       "2": 9
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "肉休食",
+      "pool": 7,
+      "marked": 5,
+      "known": 2,
+      "level_counts": {
+       "0": 5,
+       "1": 2,
+       "2": 0
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "坚果",
+      "pool": 78,
+      "marked": 17,
+      "known": 61,
+      "level_counts": {
+       "0": 17,
+       "1": 0,
+       "2": 61
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "糕点",
+      "pool": 77,
+      "marked": 15,
+      "known": 62,
+      "level_counts": {
+       "0": 15,
+       "1": 4,
+       "2": 58
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "饮料",
+      "pool": 25,
+      "marked": 16,
+      "known": 9,
+      "level_counts": {
+       "0": 16,
+       "1": 0,
+       "2": 9
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     },
+     {
+      "slot": "巧克力礼盒",
+      "pool": 6,
+      "marked": 0,
+      "known": 6,
+      "level_counts": {
+       "0": 0,
+       "1": 6,
+       "2": 0
+      },
+      "narrowed_level": null,
+      "layer": "未收敛",
+      "fallback": false
+     },
+     {
+      "slot": "点心礼盒",
+      "pool": 39,
+      "marked": 1,
+      "known": 38,
+      "level_counts": {
+       "0": 1,
+       "1": 0,
+       "2": 38
+      },
+      "narrowed_level": 0,
+      "layer": "其他合适搭配（预算回退）",
+      "fallback": true
+     }
+    ]
+   },
+   "brand_tier_group": false,
+   "brand_tier_order": [
+    "S",
+    "A",
+    "B"
+   ],
+   "links": {
+    "require": false,
+    "verify_public_platform_stock": false
+   },
+   "low_ratio": {
+    "floor": 2.0,
+    "alts": 2,
+    "scenes": []
+   },
+   "top_priority": {
+    "nature_hard": true,
+    "name_unique_hard": true,
+    "mark_first": false,
+    "mark_weight": 0.3,
+    "name_max_reuse": 1,
+    "dual_brand_unique": true,
+    "dual_brand_scope": "auto",
+    "dual_first_sets": 0,
+    "dual_brand_tier_first": true
+   },
+   "gift_only": true,
+   "gift_words": [
+    "礼盒",
+    "礼袋",
+    "提篮",
+    "礼包",
+    "福袋",
+    "礼"
+   ],
+   "pack_type": {
+    "active": false,
+    "gift_only_global": true,
+    "practical_words": [
+     "kg",
+     "KG",
+     "5L",
+     "2.5L",
+     "1.8L",
+     "1L",
+     "L/桶",
+     "L/瓶",
+     "升",
+     "毫升",
+     "ml",
+     "ML",
+     "量贩",
+     "家庭装",
+     "桶",
+     "袋",
+     "瓶",
+     "大米",
+     "稻花香",
+     "长粒香",
+     "五常",
+     "小米",
+     "杂粮",
+     "面粉",
+     "挂面",
+     "食用油",
+     "花生油",
+     "菜籽油",
+     "调和油",
+     "大豆油",
+     "玉米油",
+     "稻米",
+     "香米"
+    ],
+    "slots": []
+   },
+   "reuse": {
+    "scope": "run",
+    "relax_level": 0,
+    "name_dups": [],
+    "item_dups": [],
+    "name_hard": true,
+    "shortfall": [],
+    "marked_items": 8,
+    "items": 17,
+    "brand_cap_hard": false,
+    "brand_max_sets": 2,
+    "brand_cover_first": false,
+    "dual_brand_unique": true,
+    "dual_brand_scope": "run",
+    "dual_brand_used": [],
+    "gift_only": true,
+    "gift_words": [
+     "礼盒",
+     "礼袋",
+     "提篮",
+     "礼包",
+     "福袋",
+     "礼"
+    ],
+    "dual_first_sets": 0,
+    "dual_first_scope": "run",
+    "dual_first": {
+     "enabled": false,
+     "first_sets": 0,
+     "scope": "run",
+     "sets": [
+      {
+       "scene_index": 4,
+       "scene": "巧克力点心礼盒",
+       "scope": "-1",
+       "scope_set_no": 1,
+       "all_dual": false,
+       "required_all_dual": false,
+       "items": 2
+      },
+      {
+       "scene_index": 4,
+       "scene": "巧克力点心礼盒",
+       "scope": "-1",
+       "scope_set_no": 2,
+       "all_dual": false,
+       "required_all_dual": false,
+       "items": 2
+      },
+      {
+       "scene_index": 4,
+       "scene": "巧克力点心礼盒",
+       "scope": "-1",
+       "scope_set_no": 3,
+       "all_dual": false,
+       "required_all_dual": false,
+       "items": 2
+      }
+     ],
+     "violations": []
+    },
+    "note": ""
+   },
+   "dual_brand": {
+    "tag_filter": false,
+    "tag_filter_scenes": [],
+    "rank_by_brand_tier": false,
+    "name_unique_scope": "run",
+    "brand_unique_scope": "run",
+    "brand_unique_global": false,
+    "brand_unique_scenes": [],
+    "brand_unique_tiers": [],
+    "brand_max_sets": 2,
+    "brand_cap_hard": false
+   }
+  },
+  "nature": {
+   "enabled": true,
+   "subcat": true,
+   "families": 29,
+   "version": "2026-12-15.v10-user-review",
+   "file": "assets/nature.rules.json",
+   "used": {
+    "烘焙面点": 6,
+    "糖果巧克力": 3,
+    "饮料": 2,
+    "坚果炒货": 2,
+    "肉制品": 2,
+    "蜜饯果干": 1,
+    "综合食品礼盒": 1
+   },
+   "labels": {
+    "蜜饯果干": "蜜饯果干",
+    "烘焙面点": "糕点/饼干/烘焙面点",
+    "综合食品礼盒": "综合食品礼盒",
+    "饮料": "饮料/果汁",
+    "坚果炒货": "坚果炒货",
+    "肉制品": "肉制品/卤味腊味",
+    "糖果巧克力": "糖果/巧克力"
+   }
+  },
+  "scene_cluster": {
+   "enabled": true,
+   "version": "1.1.0",
+   "file": "assets/scene.clusters.json",
+   "default_mode": "single",
+   "clusters": [
+    {
+     "key": "staple",
+     "label": "米面粮油·厨房刚需",
+     "natures": 8
+    },
+    {
+     "key": "snack",
+     "label": "坚果糕点肉休食饮料·休闲待客",
+     "natures": 13
+    },
+    {
+     "key": "breakfast",
+     "label": "牛奶鸡蛋冲调·早餐营养",
+     "natures": 3
+    },
+    {
+     "key": "tonic",
+     "label": "滋补养生",
+     "natures": 1
+    },
+    {
+     "key": "fresh",
+     "label": "生鲜水产菌菇干货",
+     "natures": 4
+    },
+    {
+     "key": "convenience",
+     "label": "方便速食",
+     "natures": 1
+    }
+   ],
+   "blocks": [
+    {
+     "name": "上海品牌套",
+     "mode": "subset",
+     "allowed": [
+      "snack"
+     ],
+     "source": "场景显式声明 clusters",
+     "fixed": true,
+     "fixed_id": "S01"
+    },
+    {
+     "name": "肉类休食·科尔沁牛肉套",
+     "mode": "subset",
+     "allowed": [
+      "snack"
+     ],
+     "source": "场景显式声明 clusters",
+     "fixed": true,
+     "fixed_id": "B02"
+    },
+    {
+     "name": "肉类休食·袋鼠先生轻食肉肉套",
+     "mode": "subset",
+     "allowed": [
+      "snack"
+     ],
+     "source": "场景显式声明 clusters",
+     "fixed": true,
+     "fixed_id": "B03"
+    },
+    {
+     "name": "巧克力点心礼盒",
+     "mode": "subset",
+     "allowed": [
+      "snack"
+     ],
+     "source": "场景显式声明 clusters",
+     "fixed": false,
+     "fixed_id": ""
+    }
+   ],
+   "skipped": [],
+   "used": {
+    "snack": 17
+   },
+   "labels": {
+    "snack": "坚果糕点肉休食饮料·休闲待客"
+   },
+   "unjudged_items": 0,
+   "pool": {
+    "snack": 559,
+    "staple": 191,
+    "breakfast": 45,
+    "tonic": 25,
+    "fresh": 11,
+    "convenience": 1
+   },
+   "pool_unjudged": 1
+  },
+  "unique_rules": {
+   "brand_unique_in_set": true,
+   "brand_unique_across_sets": false,
+   "name_unique_in_set": true,
+   "name_unique_across_sets": true,
+   "unique_nature": true,
+   "name_max_reuse": 1
+  },
+  "fallback_relax": {
+   "enabled": true,
+   "ladder": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5",
+    "L7"
+   ],
+   "tolerance": 0.06,
+   "triggered": true,
+   "trace": [
+    {
+     "level": "L1",
+     "scene": "",
+     "action": "未触发（无 0 候选槽位）",
+     "before": "",
+     "after": "",
+     "sets_before": null,
+     "sets_after": null,
+     "sets_gained": null
+    },
+    {
+     "level": "L2",
+     "scene": "巧克力点心礼盒",
+     "sets_before": 0,
+     "action": "跳过（无槽位 max_price 可删）",
+     "before": "",
+     "after": "",
+     "sets_after": 0,
+     "sets_gained": 0
+    },
+    {
+     "level": "L3",
+     "scene": "巧克力点心礼盒",
+     "sets_before": 0,
+     "action": "礼品装降级：关闭全局 gift_only 一刀切，改枚举层「每套至少 1 件礼盒、主槽全礼盒」硬校验",
+     "before": "每件礼盒装",
+     "after": {
+      "min_gift": 1,
+      "gift_slots": [
+       0
+      ],
+      "slots": null
+     },
+     "sets_after": 0,
+     "sets_gained": 0
+    },
+    {
+     "level": "L4",
+     "scene": "巧克力点心礼盒",
+     "sets_before": 0,
+     "action": "合计容差：场景 sum_max 上浮 6%（Σ市场价门槛维持原值）",
+     "before": 235.0,
+     "after": 249.1,
+     "sets_after": 0,
+     "sets_gained": 0
+    },
+    {
+     "level": "L5",
+     "scene": "巧克力点心礼盒",
+     "sets_before": 0,
+     "action": "双标签硬排序降为软加分（dual_first_sets 2 → 0，四档优先照卡、三条最高优先级不受影响）（全局挑选层，整份生效）",
+     "before": 2,
+     "after": 0,
+     "sets_after": 3,
+     "sets_gained": 3
+    }
+   ],
+   "levels": {
+    "巧克力点心礼盒": [
+     "L3",
+     "L4",
+     "L5"
+    ]
+   },
+   "diagnosis": "",
+   "gift_pack": {
+    "巧克力点心礼盒": {
+     "min_gift": 1,
+     "gift_slots": [
+      0
+     ],
+     "slot_names": [
+      "巧克力礼盒"
+     ]
+    }
+   },
+   "marked_sets": [
+    {
+     "no": "C04",
+     "scene": "巧克力点心礼盒",
+     "levels": [
+      "L3",
+      "L4",
+      "L5"
+     ]
+    },
+    {
+     "no": "C05",
+     "scene": "巧克力点心礼盒",
+     "levels": [
+      "L3",
+      "L4",
+      "L5"
+     ]
+    },
+    {
+     "no": "C06",
+     "scene": "巧克力点心礼盒",
+     "levels": [
+      "L3",
+      "L4",
+      "L5"
+     ]
+    }
+   ]
+  }
+ },
+ "stats": {
+  "evaluated": 66750,
+  "price_range": 0,
+  "ratio": 8,
+  "market_sum_tier": 0,
+  "brand_dup": 245,
+  "subcat_dup": 0,
+  "nature_dup": 3555,
+  "scene_mix": 0,
+  "item_count": 0,
+  "passed": 62942,
+  "pool": 833,
+  "picked": 6
+ },
+ "sets": [
+  {
+   "no": "C01",
+   "scenario": "上海品牌套",
+   "scene": "海派伴手礼/本地特色",
+   "scene_desc": "读酥世家打头，配上海咸鲜与海派甜口，一套全是上海老字号",
+   "scene_index": 1,
+   "fixed": true,
+   "fixed_id": "S01",
+   "tier": "固定套",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P0912",
+     "role": "海派甜口",
+     "brand": "小沪同学",
+     "name": "小沪同学桂在团圆礼盒1000g/盒",
+     "is_main": false,
+     "spec": "1000g",
+     "inner": "桂圆干100克*10包",
+     "src": "A",
+     "tier": "B",
+     "k": 60.0,
+     "m": 118.0,
+     "c": 52.0,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "蜜饯果干",
+     "nature_label": "蜜饯果干",
+     "cluster": "snack",
+     "ratio": 1.967
+    },
+    {
+     "pid": "P0819",
+     "role": "海派主品",
+     "brand": "读酥世家",
+     "name": "读酥世家 博览群酥糕点礼盒1424g/盒",
+     "is_main": false,
+     "spec": "1424g",
+     "inner": "读酥世家 海派蝴蝶酥90g\n读酥世家 原味桃酥120g\n读酥世家 五黑桃酥120g\n读酥世家 岩烧黄油蛋卷140g\n读酥世家 原味酥香蛋黄酥110g\n读酥世家 原味酥香蛋黄酥110g\n读酥世家 无糖黑芝麻酥100g\n读酥世家 芒果奶糕168g\n读酥世家 草莓牛乳小方108g\n读酥世家 元气枣仁派108g\n读酥世家 蟹香蛋黄味锅巴250g",
+     "src": "A",
+     "tier": "B",
+     "k": 153.9,
+     "m": 258.0,
+     "c": 141.9,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "烘焙面点",
+     "cluster": "snack",
+     "ratio": 1.676
+    },
+    {
+     "pid": "P1052",
+     "role": "海派咸鲜",
+     "brand": "山林",
+     "name": "品尊山林大红药食同源上海礼物498礼盒套餐3800g/盒",
+     "is_main": false,
+     "spec": "3800g",
+     "inner": "山林大红 甄选上海经典大红肠400g【药食同源】\n山林大红 甄选上海经典大红肠400g【药食同源】\n山林大红 五香新西兰酱牛肉200g【药食同源】\n山林大红 五香新西兰酱牛肉200g【药食同源】\n山林大红 金桂甜皮酱鸭400g【药食同源】\n山林大红 羊肚菌咸草鸡400g【药食同源】\n山林大红 羊肚菌咸草鸡400g【药食同源】\n山林大红 黑猪酱蹄膀500g【药食同源】\n山林大红 四喜烤麸200g\n山林大红 上海熏鱼200g\n山林大红 上海熏鱼200g\n山林大红 凤鹅300g\n上海新礼盒1个",
+     "src": "A",
+     "tier": "A",
+     "k": 263.0,
+     "m": 498.0,
+     "c": 249.0,
+     "season_level": 1,
+     "season_group": "肉类休食",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "综合食品礼盒",
+     "nature_label": "综合食品礼盒",
+     "cluster": "snack",
+     "ratio": 1.894
+    }
+   ],
+   "sum_k": 476.9,
+   "sum_m": 874.0,
+   "sum_c": 442.9,
+   "staple_share": 0.0,
+   "ratio": 1.833,
+   "quote": 565,
+   "margin": 0.1559,
+   "score": 0.5795
+  },
+  {
+   "no": "C02",
+   "scenario": "肉类休食·科尔沁牛肉套",
+   "scene": "年货待客/走亲访友",
+   "scene_desc": "科尔沁牛肉零食礼盒打头，配坚果、糕点、饮料，展示草原牛肉定制品牌",
+   "scene_index": 2,
+   "fixed": true,
+   "fixed_id": "B02",
+   "tier": "固定套",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P0365",
+     "role": "饮料",
+     "brand": "佳果源",
+     "name": "佳果源 100%苹果汁200ml*12礼盒装",
+     "is_main": false,
+     "spec": "200ml*12",
+     "inner": "200ml*12/箱",
+     "src": "A",
+     "tier": "A",
+     "k": 42.5,
+     "m": 98.0,
+     "c": 32.5,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "饮料",
+     "nature_label": "饮料",
+     "cluster": "snack",
+     "ratio": 2.306
+    },
+    {
+     "pid": "P0089",
+     "role": "糕点",
+     "brand": "江中",
+     "name": "江中猴姑 缤纷食养礼盒612g",
+     "is_main": false,
+     "spec": "612g",
+     "inner": "0糖酥性猴姑饼干168g\n海盐芝士苏打144g\n椰蓉牛奶酥性144g\n富铁红养酥性饼干156g",
+     "src": "A",
+     "tier": "S",
+     "k": 67.5,
+     "m": 138.0,
+     "c": 59.5,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "糕点/饼干/烘焙面点",
+     "cluster": "snack",
+     "ratio": 2.044
+    },
+    {
+     "pid": "P0035",
+     "role": "坚果",
+     "brand": "洽洽",
+     "name": "洽洽坚果礼 锦实献瑞1296g/盒",
+     "is_main": false,
+     "spec": "1296g",
+     "inner": "开心果100g，香脆腰果100g\n小白杏核100g，夏威夷果120g\n纸皮核桃120g，椒盐香花生240g\n香瓜子308g，蒜香豌豆208g",
+     "src": "A",
+     "tier": "S",
+     "k": 88.0,
+     "m": 168.0,
+     "c": 78.0,
+     "season_level": 0,
+     "season_group": "坚果",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "坚果炒货",
+     "nature_label": "坚果炒货",
+     "cluster": "snack",
+     "ratio": 1.909
+    },
+    {
+     "pid": "P0067",
+     "role": "肉休食",
+     "brand": "科尔沁",
+     "name": "科尔沁 欢欣鼓舞牛肉零食礼盒525g",
+     "is_main": false,
+     "spec": "525g",
+     "inner": "科尔沁麻酱魔芋牛肚52g（清真标）*1袋\n科尔沁蜀香牛肉麻辣味68g（清真标）*1袋\n科尔沁牛肉筋原味100g*1袋\n科尔沁卤香牛肉香辣味105g*1袋\n科尔沁奶干酸奶味100g*1袋\n科尔沁奶豆原味100g*1袋\n艾草锤*1",
+     "src": "A",
+     "tier": "A",
+     "k": 90.0,
+     "m": 158.0,
+     "c": 78.0,
+     "season_level": 1,
+     "season_group": "肉类休食",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "肉制品",
+     "nature_label": "肉制品/卤味腊味",
+     "cluster": "snack",
+     "ratio": 1.756
+    }
+   ],
+   "sum_k": 288.0,
+   "sum_m": 562.0,
+   "sum_c": 248.0,
+   "staple_share": 0.0,
+   "ratio": 1.951,
+   "quote": 340,
+   "margin": 0.1529,
+   "score": 1.0269
+  },
+  {
+   "no": "C03",
+   "scenario": "肉类休食·袋鼠先生轻食肉肉套",
+   "scene": "年货待客/走亲访友",
+   "scene_desc": "袋鼠先生轻食肉肉礼盒打头，配坚果、糕点、饮料，展示另一家定制肉休食品牌",
+   "scene_index": 3,
+   "fixed": true,
+   "fixed_id": "B03",
+   "tier": "固定套",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P0365",
+     "role": "饮料",
+     "brand": "佳果源",
+     "name": "佳果源 100%苹果汁200ml*12礼盒装",
+     "is_main": false,
+     "spec": "200ml*12",
+     "inner": "200ml*12/箱",
+     "src": "A",
+     "tier": "A",
+     "k": 42.5,
+     "m": 98.0,
+     "c": 32.5,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "饮料",
+     "nature_label": "饮料",
+     "cluster": "snack",
+     "ratio": 2.306
+    },
+    {
+     "pid": "P1643",
+     "role": "糕点",
+     "brand": "唐心",
+     "name": "唐心 焙香黄油曲奇礼盒190g+120g",
+     "is_main": false,
+     "spec": "190g+120g",
+     "inner": "黄油曲奇190g（原味+比利时巧克力口味）\n夏威夷果抹茶脆120g",
+     "src": "B",
+     "tier": "B",
+     "k": 72.3,
+     "m": 118.0,
+     "c": 64.3,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "糕点/饼干/烘焙面点",
+     "cluster": "snack",
+     "ratio": 1.632
+    },
+    {
+     "pid": "P0081",
+     "role": "肉休食",
+     "brand": "袋鼠先生",
+     "name": "袋鼠先生 满格能量仓轻食肉肉礼1015g",
+     "is_main": false,
+     "spec": "1015g",
+     "inner": "袋鼠先生鸡胸肉丸50g-黑胡椒味 *2\n袋鼠先生鸡胸肉丸50g-原味 *2 \n袋鼠先生金丝鸡肉卷50g-香辣味 *2\n袋鼠先生金丝鸡肉卷50g-原味 *2 \n袋鼠先生原型鸡胸肉100g-奥尔良味 *1 \n袋鼠先生原型鸡胸肉100g-黑胡椒味 *1 \n袋鼠先生去皮烤鸡腿70g-奥尔良味 *1 \n袋鼠先生去皮烤鸡腿70g-香辣味 *1 \n袋鼠先生口袋沙拉棒125g-原味 *1 \n袋鼠先生低脂鸡胸肉肠150g-原味 *1",
+     "src": "A",
+     "tier": "B",
+     "k": 86.0,
+     "m": 168.0,
+     "c": 76.0,
+     "season_level": 1,
+     "season_group": "肉类休食",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": true,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "肉制品",
+     "nature_label": "肉制品",
+     "cluster": "snack",
+     "ratio": 1.953
+    },
+    {
+     "pid": "P0035",
+     "role": "坚果",
+     "brand": "洽洽",
+     "name": "洽洽坚果礼 锦实献瑞1296g/盒",
+     "is_main": false,
+     "spec": "1296g",
+     "inner": "开心果100g，香脆腰果100g\n小白杏核100g，夏威夷果120g\n纸皮核桃120g，椒盐香花生240g\n香瓜子308g，蒜香豌豆208g",
+     "src": "A",
+     "tier": "S",
+     "k": 88.0,
+     "m": 168.0,
+     "c": 78.0,
+     "season_level": 0,
+     "season_group": "坚果",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 0,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "坚果炒货",
+     "nature_label": "坚果炒货",
+     "cluster": "snack",
+     "ratio": 1.909
+    }
+   ],
+   "sum_k": 288.8,
+   "sum_m": 552.0,
+   "sum_c": 250.8,
+   "staple_share": 0.0,
+   "ratio": 1.911,
+   "quote": 340,
+   "margin": 0.1506,
+   "score": 1.0514
+  },
+  {
+   "no": "C04",
+   "scenario": "巧克力点心礼盒",
+   "scene": "送礼伴手礼",
+   "scene_desc": "巧克力礼盒 + 精致点心礼盒两件套（歌帝梵/小红帽价册无货，巧克力用同知名度国际品牌瑞士莲独家定制款、点心用皇冠丹麦曲奇等全国知名精致点心替代）",
+   "scene_index": 4,
+   "fixed": false,
+   "fixed_id": "",
+   "tier": "",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P1196",
+     "role": "点心礼盒",
+     "brand": "广州酒家",
+     "name": "广州酒家糕点礼盒A 1240g/盒",
+     "is_main": false,
+     "spec": "1240g",
+     "inner": "广州酒家红茶酥120g\n广州酒家五红麻糬160g                 \n广州酒家五黑麻糬160g\n广州酒家椰子卷 150g\n广州酒家鸡仔饼160g\n广州酒家黑金芝士薄脆饼干 190g                                       广州酒家蛋黄酥（红豆味)100g      \n广州酒家薄盐美味腊肠200g",
+     "src": "A",
+     "tier": "S",
+     "k": 136.0,
+     "m": 228.0,
+     "c": 114.0,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "烘焙面点",
+     "cluster": "snack",
+     "ratio": 1.676
+    },
+    {
+     "pid": "P1286",
+     "role": "巧克力礼盒",
+     "brand": "瑞士莲",
+     "name": "瑞士莲软心牛奶巧克力15粒装礼盒180g",
+     "is_main": false,
+     "spec": "180g",
+     "inner": "软心牛奶巧克力*15粒",
+     "src": "A",
+     "tier": "S",
+     "k": 92.0,
+     "m": 153.0,
+     "c": 84.0,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 1,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "糖果巧克力",
+     "nature_label": "糖果巧克力",
+     "cluster": "snack",
+     "ratio": 1.663
+    }
+   ],
+   "sum_k": 228.0,
+   "sum_m": 381.0,
+   "sum_c": 198.0,
+   "staple_share": 0.0,
+   "ratio": 1.671,
+   "quote": 270,
+   "margin": 0.1556,
+   "score": 0.732,
+   "fallback_levels": [
+    "L3",
+    "L4",
+    "L5"
+   ]
+  },
+  {
+   "no": "C05",
+   "scenario": "巧克力点心礼盒",
+   "scene": "送礼伴手礼",
+   "scene_desc": "巧克力礼盒 + 精致点心礼盒两件套（歌帝梵/小红帽价册无货，巧克力用同知名度国际品牌瑞士莲独家定制款、点心用皇冠丹麦曲奇等全国知名精致点心替代）",
+   "scene_index": 4,
+   "fixed": false,
+   "fixed_id": "",
+   "tier": "",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P0818",
+     "role": "点心礼盒",
+     "brand": "读酥世家",
+     "name": "读酥世家-酥香满溢糕点礼盒1206g/盒",
+     "is_main": false,
+     "spec": "1206g",
+     "inner": "读酥世家 海派蝴蝶酥90g\n读酥世家 原味桃酥120g\n读酥世家 五黑桃酥120g\n读酥世家 原味酥香蛋黄酥110g\n读酥世家 岩烧黄油蛋卷140g\n读酥世家 无糖黑芝麻酥100g\n读酥世家 芒果奶糕168g\n读酥世家 元气枣仁派108g\n读酥世家 蟹香蛋黄味锅巴250g",
+     "src": "A",
+     "tier": "B",
+     "k": 126.4,
+     "m": 208.0,
+     "c": 114.4,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "烘焙面点",
+     "cluster": "snack",
+     "ratio": 1.646
+    },
+    {
+     "pid": "P1288",
+     "role": "巧克力礼盒",
+     "brand": "瑞士莲",
+     "name": "瑞士莲软心牛奶巧克力18粒装礼盒220g",
+     "is_main": false,
+     "spec": "220g",
+     "inner": "软心牛奶巧克力18粒装220g",
+     "src": "A",
+     "tier": "S",
+     "k": 110.0,
+     "m": 185.0,
+     "c": 102.0,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 1,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "糖果巧克力",
+     "nature_label": "糖果巧克力",
+     "cluster": "snack",
+     "ratio": 1.682
+    }
+   ],
+   "sum_k": 236.4,
+   "sum_m": 393.0,
+   "sum_c": 216.4,
+   "staple_share": 0.0,
+   "ratio": 1.662,
+   "quote": 280,
+   "margin": 0.1557,
+   "score": 0.6576,
+   "fallback_levels": [
+    "L3",
+    "L4",
+    "L5"
+   ]
+  },
+  {
+   "no": "C06",
+   "scenario": "巧克力点心礼盒",
+   "scene": "送礼伴手礼",
+   "scene_desc": "巧克力礼盒 + 精致点心礼盒两件套（歌帝梵/小红帽价册无货，巧克力用同知名度国际品牌瑞士莲独家定制款、点心用皇冠丹麦曲奇等全国知名精致点心替代）",
+   "scene_index": 4,
+   "fixed": false,
+   "fixed_id": "",
+   "tier": "",
+   "hot_pairs": [],
+   "items": [
+    {
+     "pid": "P0587",
+     "role": "点心礼盒",
+     "brand": "皇冠",
+     "name": "皇冠 丹麦曲奇特别礼盒装908g+60g/盒",
+     "is_main": false,
+     "spec": "908g+60g",
+     "inner": "皇冠丹麦曲奇饼干968g",
+     "src": "A",
+     "tier": "A",
+     "k": 109.8,
+     "m": 149.0,
+     "c": 101.8,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 2,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "烘焙面点",
+     "nature_label": "烘焙面点",
+     "cluster": "snack",
+     "ratio": 1.357
+    },
+    {
+     "pid": "P1287",
+     "role": "巧克力礼盒",
+     "brand": "瑞士莲",
+     "name": "瑞士莲软心精选巧克力18粒盒装礼盒220g",
+     "is_main": false,
+     "spec": "220g",
+     "inner": "软心牛奶巧克力*6粒\n软心榛仁牛奶巧克力*6粒\n软心黑巧克力*6粒",
+     "src": "A",
+     "tier": "S",
+     "k": 110.0,
+     "m": 185.0,
+     "c": 102.0,
+     "season_level": null,
+     "season_group": "",
+     "season_enforced": false,
+     "season_slot_best": null,
+     "mark": 1,
+     "date_pref": false,
+     "gift": true,
+     "pack_type": "gift",
+     "nature": "糖果巧克力",
+     "nature_label": "糖果巧克力",
+     "cluster": "snack",
+     "ratio": 1.682
+    }
+   ],
+   "sum_k": 219.8,
+   "sum_m": 334.0,
+   "sum_c": 203.8,
+   "staple_share": 0.0,
+   "ratio": 1.52,
+   "quote": 260,
+   "margin": 0.1546,
+   "score": 0.6546,
+   "fallback_levels": [
+    "L3",
+    "L4",
+    "L5"
+   ]
+  }
+ ]
+}

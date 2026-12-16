@@ -35,7 +35,7 @@
 rules 里用户显式写的口径（brand_tier、exclude、价格字段等）。
 
 配置（rules.other）：fallback_relax 默认 true；fallback_ladder 默认
-"L1,L2,L3,L4,L5,L7"（2026-12-12 起 L7 入默认兜底）；fallback_tolerance 默认 0.06。
+"L1,L2,L4,L5,L7"（2026-12-12 起 L7 入默认兜底；2026-12-16 起全局移除 L3——用户拍板禁止礼盒降级为散装，需要降级时单独发需求文字并在 rules 显式写 L3）；fallback_tolerance 默认 0.06。
 CLI：--no-fallback-relax / --fallback-ladder / --fallback-tolerance（gen_combo 落进 rules.other）。
 关闭时 gen 行为与改动前完全一致（回归红线）。
 
@@ -49,7 +49,7 @@ CLI：--no-fallback-relax / --fallback-ladder / --fallback-tolerance（gen_combo
 import json
 from pathlib import Path
 
-DEFAULT_LADDER = 'L1,L2,L3,L4,L5,L7'
+DEFAULT_LADDER = 'L1,L2,L4,L5,L7'
 DEFAULT_TOLERANCE = 0.06
 
 # L1 相邻品类词表（固定口径，扫描同场景簇池内能命中的 clause 才扩进 any）：

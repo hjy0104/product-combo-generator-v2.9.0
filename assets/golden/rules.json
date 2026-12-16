@@ -1,0 +1,57 @@
+{
+  "name": "甜卿-巧克力点心礼盒组合方案（京顺代发210-235）",
+  "source_ttl_hours": 2,
+  "sources": {
+    "A": "C:/Users/17539/.workbuddy/cache/product-combo-generator/snapshots/A/current.xlsx"
+  },
+  "price": {
+    "field": "京顺代发价",
+    "sum_min": 210,
+    "sum_max": 235,
+    "ratio_min": 1.5,
+    "round_to": 5
+  },
+  "category": {
+    "scenarios": [
+      {
+        "name": "巧克力点心礼盒",
+        "scene": "送礼伴手礼",
+        "desc": "巧克力礼盒 + 精致点心礼盒两件套（歌帝梵/小红帽价册无货，巧克力用同知名度国际品牌瑞士莲独家定制款、点心用皇冠丹麦曲奇等全国知名精致点心替代）",
+        "clusters": ["snack"],
+        "max_sets": 3,
+        "price": {
+          "sum_min": 210,
+          "sum_max": 235
+        },
+        "slots": [
+          {
+            "name": "巧克力礼盒",
+            "match": [
+              "品牌 = 瑞士莲"
+            ],
+            "count": 1
+          },
+          {
+            "name": "点心礼盒",
+            "any": [
+              "品名 含 曲奇",
+              "品名 含 糕点礼盒",
+              "品名 含 糕点组合",
+              "品名 含 蛋卷",
+              "品名 含 桃酥"
+            ],
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  "other": {
+    "max_sets": 3,
+    "candidate_top": 40,
+    "single_detail_sheet": true,
+    "mark_first": false,
+    "brand_cover_first": false,
+    "priority_brands": ["瑞士莲", "广州酒家", "皇冠", "泸溪河", "唐心", "读酥世家", "锋味派", "放怀楼"]
+  }
+}

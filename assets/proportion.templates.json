@@ -1,0 +1,35 @@
+{
+  "_desc": "固定口径 67：件数 × 结构配比模板（2026-12-15 用户拍板）。比例仅供构思的软参考：按每件【代发价】占本套 Σ代发价 的份额比对，只进 score_set 排序加分，不剪枝、不卡硬约束。并重型（kind=equal）各件平权、不指定主品。",
+  "version": "2026-12-15",
+  "basis": "代发价",
+  "default_weight": 0.10,
+  "kinds": {
+    "equal": "并重：各件平权（100÷N 取整，不指定主品）",
+    "main_sub": "主次：主组 65 / 次组 35 两级，组内均分",
+    "pyramid": "一主多配：主件吃一半，其余按金字塔递减"
+  },
+  "templates": [
+    {"id": "N2_equal", "n": 2, "kind": "equal", "label": "两件并重", "shares": [50, 50], "aliases": ["2件并重", "两件平权", "并重", "两件并重组合"]},
+    {"id": "N3_equal", "n": 3, "kind": "equal", "label": "三件并重", "shares": [34, 33, 33], "aliases": ["3件并重", "三件平权"]},
+    {"id": "N4_equal", "n": 4, "kind": "equal", "label": "四件并重", "shares": [25, 25, 25, 25], "aliases": ["4件并重", "四件平权"]},
+    {"id": "N5_equal", "n": 5, "kind": "equal", "label": "五件并重", "shares": [20, 20, 20, 20, 20], "aliases": ["5件并重", "五件平权"]},
+    {"id": "N6_equal", "n": 6, "kind": "equal", "label": "六件并重", "shares": [17, 17, 17, 17, 16, 16], "aliases": ["6件并重", "六件平权"]},
+    {"id": "N7_equal", "n": 7, "kind": "equal", "label": "七件并重", "shares": [15, 15, 14, 14, 14, 14, 14], "aliases": ["7件并重", "七件平权"]},
+    {"id": "N8_equal", "n": 8, "kind": "equal", "label": "八件并重", "shares": [13, 13, 13, 13, 12, 12, 12, 12], "aliases": ["8件并重", "八件平权"]},
+
+    {"id": "N2_main_sub", "n": 2, "kind": "main_sub", "label": "一主一次", "shares": [65, 35], "aliases": ["两件主次", "2件主次", "两件主次明确", "主次明确", "一主一次", "65/35"]},
+    {"id": "N3_main_sub", "n": 3, "kind": "main_sub", "label": "一主两次", "shares": [65, 18, 17], "aliases": ["三件主次", "3件主次", "三件主次明确"]},
+    {"id": "N4_main_sub", "n": 4, "kind": "main_sub", "label": "两主两次", "shares": [33, 32, 18, 17], "aliases": ["四件主次", "4件主次", "四件主次明确"]},
+    {"id": "N5_main_sub", "n": 5, "kind": "main_sub", "label": "两主三次", "shares": [33, 32, 12, 12, 11], "aliases": ["五件主次", "5件主次", "五件主次明确"]},
+    {"id": "N6_main_sub", "n": 6, "kind": "main_sub", "label": "三主三次", "shares": [22, 22, 21, 12, 12, 11], "aliases": ["六件主次", "6件主次", "六件主次明确"]},
+    {"id": "N7_main_sub", "n": 7, "kind": "main_sub", "label": "三主四次", "shares": [22, 22, 21, 9, 9, 9, 8], "aliases": ["七件主次", "7件主次", "七件主次明确"]},
+    {"id": "N8_main_sub", "n": 8, "kind": "main_sub", "label": "四主四次", "shares": [17, 16, 16, 16, 9, 9, 9, 8], "aliases": ["八件主次", "8件主次", "八件主次明确"]},
+
+    {"id": "N3_pyramid", "n": 3, "kind": "pyramid", "label": "一主两配", "shares": [50, 30, 20], "aliases": ["3件一主两配", "三件一主两配", "一主两配", "50/30/20"]},
+    {"id": "N4_pyramid", "n": 4, "kind": "pyramid", "label": "一主三配", "shares": [40, 25, 20, 15], "aliases": ["4件一主三配", "四件一主三配", "四件金字塔"]},
+    {"id": "N5_pyramid", "n": 5, "kind": "pyramid", "label": "一主四配", "shares": [35, 22, 18, 15, 10], "aliases": ["5件一主四配", "五件一主四配", "五件金字塔"]},
+    {"id": "N6_pyramid", "n": 6, "kind": "pyramid", "label": "一主五配", "shares": [30, 20, 16, 14, 10, 10], "aliases": ["6件一主五配", "六件一主五配", "六件金字塔"]},
+    {"id": "N7_pyramid", "n": 7, "kind": "pyramid", "label": "一主六配", "shares": [28, 18, 15, 12, 10, 9, 8], "aliases": ["7件一主六配", "七件一主六配", "七件金字塔"]},
+    {"id": "N8_pyramid", "n": 8, "kind": "pyramid", "label": "一主七配", "shares": [25, 16, 14, 12, 10, 9, 7, 7], "aliases": ["8件一主七配", "八件一主七配", "八件金字塔"]}
+  ]
+}
